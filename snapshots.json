@@ -2358,7 +2358,7 @@
         },
         {
           "sha": "68eddeb79fac3cdcd3f42f983e4eacd5e84d80de",
-          "date": "2026-11-30T19:40:48.212722+00:00",
+          "date": "2026-11-30T20:26:16.794656+00:00",
           "static": {
             "mi": 30.408596644029785,
             "p90": 9,
@@ -7240,7 +7240,7 @@
         },
         {
           "sha": "b05676305a9947fe669d6f80aac5db89371c63ee",
-          "date": "2026-11-30T19:40:48.212722+00:00",
+          "date": "2026-11-30T20:26:16.794656+00:00",
           "static": {
             "mi": 27.227379700053913,
             "p90": 15,
@@ -7411,10 +7411,6 @@
             }
           },
           "crysta_pin": "68eddeb79fac3cdcd3f42f983e4eacd5e84d80de",
-          "coverage_sources": {
-            "coverage": "https://github.com/enhantica/quality/actions/runs/46492708878",
-            "python": "https://github.com/enhantica/quality/actions/runs/46492708878"
-          },
           "coverage": {
             "covered": 19908,
             "total": 43297,
@@ -7425,11 +7421,15 @@
             "total": 1679,
             "target": 80
           },
+          "coverage_url": "https://github.com/enhantica/quality/actions/runs/46492708878",
+          "coverage_sources": {
+            "coverage": "https://github.com/enhantica/quality/actions/runs/46492708878",
+            "python": "https://github.com/enhantica/quality/actions/runs/46492708878"
+          },
           "checks_scope": {
             "Clang static analysis": "Linux core, CLI, and bindings compilation database"
           },
-          "checks_url": "https://github.com/enhantica/quality/actions/runs/46492708878",
-          "coverage_url": "https://github.com/enhantica/quality/actions/runs/46492708878"
+          "checks_url": "https://github.com/enhantica/quality/actions/runs/46492708878"
         }
       ],
       "releases": [
