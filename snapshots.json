@@ -3168,7 +3168,7 @@
         },
         {
           "sha": "b7a00d44a18fcf7f9656fc311539cb0d56067737",
-          "date": "2026-12-06T21:58:48.430642+00:00",
+          "date": "2026-12-06T22:33:28.604411+00:00",
           "static": {
             "mi": 30.080266090944647,
             "p90": 10,
@@ -3269,7 +3269,10 @@
             "covered": 546,
             "total": 3727
           },
-          "checks": {},
+          "checks": {
+            "Clang static analysis": "Passed",
+            "Ruff": "Passed"
+          },
           "ci_url": null,
           "coverage_settings": {
             "coverage": {
@@ -3280,6 +3283,21 @@
               "target": 80,
               "line": 282
             }
+          },
+          "coverage": {
+            "covered": 65064,
+            "total": 80768,
+            "target": 80
+          },
+          "measurement_run": 47707242757,
+          "checks_url": "https://github.com/enhantica/quality/actions/runs/47707242757",
+          "checks_scope": {
+            "Clang static analysis": "Pinned SDK's Linux clang-tidy task",
+            "Ruff": "Pinned SDK's Ruff lint and format checks"
+          },
+          "coverage_url": "https://github.com/enhantica/quality/actions/runs/47707242757",
+          "coverage_sources": {
+            "coverage": "https://github.com/enhantica/quality/actions/runs/47707242757"
           }
         }
       ],
@@ -4849,7 +4867,10 @@
             "covered": 546,
             "total": 3727
           },
-          "checks": {},
+          "checks": {
+            "Clang static analysis": "Passed",
+            "Ruff": "Passed"
+          },
           "ci_url": null,
           "coverage_settings": {
             "coverage": {
@@ -4860,6 +4881,21 @@
               "target": 80,
               "line": 282
             }
+          },
+          "coverage": {
+            "covered": 65064,
+            "total": 80768,
+            "target": 80
+          },
+          "measurement_run": 47707242757,
+          "checks_url": "https://github.com/enhantica/quality/actions/runs/47707242757",
+          "checks_scope": {
+            "Clang static analysis": "Pinned SDK's Linux clang-tidy task",
+            "Ruff": "Pinned SDK's Ruff lint and format checks"
+          },
+          "coverage_url": "https://github.com/enhantica/quality/actions/runs/47707242757",
+          "coverage_sources": {
+            "coverage": "https://github.com/enhantica/quality/actions/runs/47707242757"
           }
         },
         "e8759e78c75e921c59820be84d2a1e058b4d2187": {
@@ -9436,7 +9472,7 @@
         },
         {
           "sha": "078e6502032ee31003ba28969295311af8e39eb1",
-          "date": "2026-12-06T21:58:48.430642+00:00",
+          "date": "2026-12-06T22:33:28.604411+00:00",
           "static": {
             "mi": 26.741361368996756,
             "p90": 15,
