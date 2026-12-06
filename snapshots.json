@@ -3034,7 +3034,7 @@
         },
         {
           "sha": "529a7f3c82dffac07bfd57a11b08dc0cadff924f",
-          "date": "2026-12-06T16:30:35.538387+00:00",
+          "date": "2026-12-06T16:32:44.575499+00:00",
           "static": {
             "mi": 30.080266090944647,
             "p90": 9,
@@ -8419,15 +8419,15 @@
             "total": 1704,
             "target": 80
           },
-          "coverage_url": "https://github.com/enhantica/quality/actions/runs/47358261983",
+          "coverage_url": "https://github.com/enhantica/quality/actions/runs/47668265739",
           "coverage_sources": {
-            "coverage": "https://github.com/enhantica/quality/actions/runs/47358261983",
-            "python": "https://github.com/enhantica/quality/actions/runs/47358261983"
+            "coverage": "https://github.com/enhantica/quality/actions/runs/47668265739",
+            "python": "https://github.com/enhantica/quality/actions/runs/47668265739"
           },
           "checks_scope": {
             "Clang static analysis": "Linux core, CLI, and bindings compilation database"
           },
-          "checks_url": "https://github.com/enhantica/quality/actions/runs/47358261983"
+          "checks_url": "https://github.com/enhantica/quality/actions/runs/47668265739"
         },
         {
           "sha": "7be7828c5a8e9782df9b30f6d8162acc7931c90c",
@@ -8612,15 +8612,15 @@
             "total": 1704,
             "target": 80
           },
-          "coverage_url": "https://github.com/enhantica/quality/actions/runs/47358261983",
+          "coverage_url": "https://github.com/enhantica/quality/actions/runs/47668265739",
           "coverage_sources": {
-            "coverage": "https://github.com/enhantica/quality/actions/runs/47358261983",
-            "python": "https://github.com/enhantica/quality/actions/runs/47358261983"
+            "coverage": "https://github.com/enhantica/quality/actions/runs/47668265739",
+            "python": "https://github.com/enhantica/quality/actions/runs/47668265739"
           },
           "checks_scope": {
             "Clang static analysis": "Linux core, CLI, and bindings compilation database"
           },
-          "checks_url": "https://github.com/enhantica/quality/actions/runs/47358261983"
+          "checks_url": "https://github.com/enhantica/quality/actions/runs/47668265739"
         },
         {
           "sha": "7be7828c5a8e9782df9b30f6d8162acc7931c90c",
@@ -8805,15 +8805,15 @@
             "total": 1704,
             "target": 80
           },
-          "coverage_url": "https://github.com/enhantica/quality/actions/runs/47358261983",
+          "coverage_url": "https://github.com/enhantica/quality/actions/runs/47668265739",
           "coverage_sources": {
-            "coverage": "https://github.com/enhantica/quality/actions/runs/47358261983",
-            "python": "https://github.com/enhantica/quality/actions/runs/47358261983"
+            "coverage": "https://github.com/enhantica/quality/actions/runs/47668265739",
+            "python": "https://github.com/enhantica/quality/actions/runs/47668265739"
           },
           "checks_scope": {
             "Clang static analysis": "Linux core, CLI, and bindings compilation database"
           },
-          "checks_url": "https://github.com/enhantica/quality/actions/runs/47358261983"
+          "checks_url": "https://github.com/enhantica/quality/actions/runs/47668265739"
         },
         {
           "sha": "7be7828c5a8e9782df9b30f6d8162acc7931c90c",
@@ -8998,19 +8998,19 @@
             "total": 1704,
             "target": 80
           },
-          "coverage_url": "https://github.com/enhantica/quality/actions/runs/47358261983",
+          "coverage_url": "https://github.com/enhantica/quality/actions/runs/47668265739",
           "coverage_sources": {
-            "coverage": "https://github.com/enhantica/quality/actions/runs/47358261983",
-            "python": "https://github.com/enhantica/quality/actions/runs/47358261983"
+            "coverage": "https://github.com/enhantica/quality/actions/runs/47668265739",
+            "python": "https://github.com/enhantica/quality/actions/runs/47668265739"
           },
           "checks_scope": {
             "Clang static analysis": "Linux core, CLI, and bindings compilation database"
           },
-          "checks_url": "https://github.com/enhantica/quality/actions/runs/47358261983"
+          "checks_url": "https://github.com/enhantica/quality/actions/runs/47668265739"
         },
         {
           "sha": "7be7828c5a8e9782df9b30f6d8162acc7931c90c",
-          "date": "2026-12-06T16:30:35.538387+00:00",
+          "date": "2026-12-06T16:32:44.575499+00:00",
           "static": {
             "mi": 26.7486592642765,
             "p90": 15,
@@ -9191,15 +9191,15 @@
             "total": 1704,
             "target": 80
           },
-          "coverage_url": "https://github.com/enhantica/quality/actions/runs/47358261983",
+          "coverage_url": "https://github.com/enhantica/quality/actions/runs/47668265739",
           "coverage_sources": {
-            "coverage": "https://github.com/enhantica/quality/actions/runs/47358261983",
-            "python": "https://github.com/enhantica/quality/actions/runs/47358261983"
+            "coverage": "https://github.com/enhantica/quality/actions/runs/47668265739",
+            "python": "https://github.com/enhantica/quality/actions/runs/47668265739"
           },
           "checks_scope": {
             "Clang static analysis": "Linux core, CLI, and bindings compilation database"
           },
-          "checks_url": "https://github.com/enhantica/quality/actions/runs/47358261983"
+          "checks_url": "https://github.com/enhantica/quality/actions/runs/47668265739"
         }
       ],
       "releases": [
@@ -12548,8 +12548,8 @@
             },
             "crysta_pin": "529a7f3c82dffac07bfd57a11b08dc0cadff924f",
             "coverage_sources": {
-              "coverage": "https://github.com/enhantica/quality/actions/runs/47358261983",
-              "python": "https://github.com/enhantica/quality/actions/runs/47358261983"
+              "coverage": "https://github.com/enhantica/quality/actions/runs/47668265739",
+              "python": "https://github.com/enhantica/quality/actions/runs/47668265739"
             },
             "coverage": {
               "covered": 20807,
@@ -12564,8 +12564,8 @@
             "checks_scope": {
               "Clang static analysis": "Linux core, CLI, and bindings compilation database"
             },
-            "checks_url": "https://github.com/enhantica/quality/actions/runs/47358261983",
-            "coverage_url": "https://github.com/enhantica/quality/actions/runs/47358261983"
+            "checks_url": "https://github.com/enhantica/quality/actions/runs/47668265739",
+            "coverage_url": "https://github.com/enhantica/quality/actions/runs/47668265739"
           }
         }
       ]
