@@ -71,8 +71,19 @@ class EdiReceiptTest(unittest.TestCase):
         })
         return sample
 
-    def test_good_receipt_is_stored(self):
-        self.assertEqual(self.merge(FILES)["coverage"], {"covered": 145, "total": 200, "files": FILES})
+    def test_good_receipt_is_stored_with_the_least_covered_files_first(self):
+        by_uncovered = [FILES[1], FILES[3], FILES[0], FILES[2]]
+        self.assertEqual(self.merge(FILES)["coverage"], {"covered": 145, "total": 200, "files": by_uncovered})
+
+    def test_only_the_files_with_the_most_uncovered_lines_are_kept(self):
+        many = [{"name": f"src/core/f{n:02}.cpp", "covered": n, "total": 50} for n in range(40)]
+        covered = sum(file["covered"] for file in many)
+        sample = {"sha": EDI, "crysta_pin": PIN}
+        collect.merge_edi_measurements(sample, {
+            "repo": "edi", "sha": EDI, "sdk_sha": PIN, "run_id": 7, "checks": {},
+            "coverage": {"covered": covered, "total": 2000, "files": many},
+        })
+        self.assertEqual(sample["coverage"]["files"], many[:collect.KEPT_COVERAGE_FILES])
 
     def test_files_that_do_not_add_up_are_refused(self):
         with self.assertRaisesRegex(ValueError, "coverage by file"):

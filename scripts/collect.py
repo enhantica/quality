@@ -48,6 +48,9 @@ COMPLEXITY_REFERENCE = 10
 LENGTH_REFERENCE = 50
 # Line coverage of a file falls in one of three bands: below 50 %, 50 % to below 80 %, 80 % and above.
 COVERAGE_BANDS = (50, 80)
+# A receipt lists every file. A snapshot keeps only the files with the most uncovered lines,
+# because each main sample is stored and both pages embed the whole history.
+KEPT_COVERAGE_FILES = 30
 
 
 def capture(*command, cwd=None):
@@ -369,7 +372,7 @@ def checked_files(files, covered, total):
                 and 0 <= row["covered"] <= row["total"] for row in rows)
     if not sound or (sum(row["covered"] for row in rows), sum(row["total"] for row in rows)) != (covered, total):
         raise ValueError("Invalid coverage by file in the edi measurement receipt")
-    return rows
+    return sorted(rows, key=lambda row: (row["covered"] - row["total"], row["name"]))[:KEPT_COVERAGE_FILES]
 
 
 def merge_edi_measurements(sample, receipt):
