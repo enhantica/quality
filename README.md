@@ -4,7 +4,7 @@ A code quality dashboard for edi and the crysta SDK it uses. The picker lists **
 
 ## Preview
 
-Run the two build commands from the repository root and open `dist/index.html` in a browser. Both pages are self-contained and use clearly labeled illustrative data by default.
+Run the two build commands from the repository root and open `dist/index.html` in a browser. Both pages are self-contained and use clearly labeled illustrative data by default. The illustrative data holds two releases, so the picker and the changes between releases can be reviewed.
 
 ```sh
 python3 scripts/render.py
@@ -60,6 +60,20 @@ The dashboard uses 50 physical code lines as its P90 reference. Green is at or b
 #### Functions per file
 
 The dashboard marks increases of at most 10% from the previous ratio as green and larger increases as amber. It uses blue when there is no prior positive ratio for the same project and language. The function and file counts are blue.
+
+### Where to improve first
+
+Below the cards, the page shows where the selected version needs work. For each project a table lists every component with its lines, its functions, and the functions above the references of 10 for cyclomatic complexity and 50 physical code lines. Each of the two counts is followed by its change against the previous release in the picker. For edi main that is the newest release. A release without measurements is skipped. **no earlier value** means the older snapshot was recorded before these counts were collected.
+
+For edi the section lists the 15 files with the most uncovered C++ lines. It also names the C++ components without any coverage measurement, since edi's C++ coverage comes from the unit tier of its core. For crysta it shows only how many files and lines fall into each of the three coverage bands.
+
+**Direction since the previous release** compares four numbers with that release: functions above the complexity reference, functions above the length reference, C++ line coverage, and Python coverage. Green marks a change for the better and amber a change for the worse. An unchanged number has no color.
+
+The same four numbers for the two newest measured releases are available as text. The command only informs and always exits with 0.
+
+```sh
+python3 scripts/direction.py --data /tmp/quality.json
+```
 
 ### edi measurement workflow
 

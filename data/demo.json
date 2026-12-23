@@ -119,7 +119,21 @@
           "date": "2026-11-18",
           "coverage": {
             "covered": 29148,
-            "total": 34542
+            "total": 34542,
+            "distribution": [
+              {
+                "files": 9,
+                "lines": 1480
+              },
+              {
+                "files": 41,
+                "lines": 9312
+              },
+              {
+                "files": 137,
+                "lines": 23750
+              }
+            ]
           },
           "docs": {
             "covered": 332,
@@ -134,19 +148,39 @@
             "components": [
               {
                 "name": "Engine",
-                "lines": 26907
+                "lines": 26907,
+                "files": 131,
+                "functions": 1420,
+                "over_complexity": 152,
+                "over_length": 88,
+                "p90": 11
               },
               {
                 "name": "Public headers",
-                "lines": 8154
+                "lines": 8154,
+                "files": 97,
+                "functions": 520,
+                "over_complexity": 6,
+                "over_length": 4,
+                "p90": 3
               },
               {
                 "name": "Bindings",
-                "lines": 5426
+                "lines": 5426,
+                "files": 28,
+                "functions": 230,
+                "over_complexity": 11,
+                "over_length": 9,
+                "p90": 7
               },
               {
                 "name": "Native CLI",
-                "lines": 3440
+                "lines": 3440,
+                "files": 12,
+                "functions": 128,
+                "over_complexity": 15,
+                "over_length": 10,
+                "p90": 13
               }
             ],
             "hotspots": [
@@ -197,7 +231,12 @@
             "components": [
               {
                 "name": "Python bootstrap",
-                "lines": 104
+                "lines": 104,
+                "files": 2,
+                "functions": 8,
+                "over_complexity": 0,
+                "over_length": 0,
+                "p90": 5
               }
             ],
             "p90_cognitive": 6,
@@ -331,7 +370,49 @@
           "date": "2026-11-18",
           "coverage": {
             "covered": 5419,
-            "total": 6894
+            "total": 6894,
+            "files": [
+              {
+                "name": "core/src/project/restore.cpp",
+                "covered": 412,
+                "total": 968
+              },
+              {
+                "name": "core/src/fit/session.cpp",
+                "covered": 655,
+                "total": 1004
+              },
+              {
+                "name": "core/src/io/cif_reader.cpp",
+                "covered": 801,
+                "total": 1010
+              },
+              {
+                "name": "core/src/plot/series.cpp",
+                "covered": 590,
+                "total": 742
+              },
+              {
+                "name": "core/src/model/phase.cpp",
+                "covered": 934,
+                "total": 1066
+              },
+              {
+                "name": "core/include/edi/model/atom.hpp",
+                "covered": 268,
+                "total": 306
+              },
+              {
+                "name": "core/src/io/report.cpp",
+                "covered": 707,
+                "total": 730
+              },
+              {
+                "name": "core/src/units.cpp",
+                "covered": 1052,
+                "total": 1068
+              }
+            ]
           },
           "docs": {
             "covered": 255,
@@ -346,23 +427,48 @@
             "components": [
               {
                 "name": "Desktop app",
-                "lines": 23254
+                "lines": 23254,
+                "files": 96,
+                "functions": 870,
+                "over_complexity": 118,
+                "over_length": 61,
+                "p90": 15
               },
               {
                 "name": "Core & headers",
-                "lines": 11768
+                "lines": 11768,
+                "files": 71,
+                "functions": 640,
+                "over_complexity": 74,
+                "over_length": 38,
+                "p90": 13
               },
               {
                 "name": "Bindings",
-                "lines": 4110
+                "lines": 4110,
+                "files": 12,
+                "functions": 150,
+                "over_complexity": 9,
+                "over_length": 6,
+                "p90": 8
               },
               {
                 "name": "Native CLI",
-                "lines": 3395
+                "lines": 3395,
+                "files": 21,
+                "functions": 140,
+                "over_complexity": 17,
+                "over_length": 9,
+                "p90": 14
               },
               {
                 "name": "Assistant native",
-                "lines": 2810
+                "lines": 2810,
+                "files": 15,
+                "functions": 105,
+                "over_complexity": 12,
+                "over_length": 5,
+                "p90": 16
               }
             ],
             "hotspots": [
@@ -413,7 +519,12 @@
             "components": [
               {
                 "name": "Python package",
-                "lines": 1386
+                "lines": 1386,
+                "files": 8,
+                "functions": 75,
+                "over_complexity": 8,
+                "over_length": 3,
+                "p90": 11
               }
             ],
             "p90_cognitive": 11,
@@ -425,6 +536,253 @@
           "python_docs": {
             "covered": 29,
             "total": 34
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "demo-1",
+          "tag": "v26.1",
+          "published_at": "2026-11-04T09:00:00Z",
+          "sample": {
+            "date": "2026-11-04",
+            "coverage": {
+              "covered": 5830,
+              "total": 6894
+            },
+            "docs": {
+              "covered": 250,
+              "total": 308
+            },
+            "static": {
+              "mi": 66.7,
+              "p90": 13,
+              "functions": 1725,
+              "files": 218,
+              "components": [
+                {
+                  "name": "Desktop app",
+                  "lines": 22790,
+                  "files": 97,
+                  "functions": 842,
+                  "over_complexity": 121,
+                  "over_length": 58,
+                  "p90": 15
+                },
+                {
+                  "name": "Core & headers",
+                  "lines": 11412,
+                  "files": 73,
+                  "functions": 626,
+                  "over_complexity": 79,
+                  "over_length": 38,
+                  "p90": 14
+                },
+                {
+                  "name": "Bindings",
+                  "lines": 4096,
+                  "files": 12,
+                  "functions": 150,
+                  "over_complexity": 9,
+                  "over_length": 6,
+                  "p90": 8
+                },
+                {
+                  "name": "Native CLI",
+                  "lines": 3310,
+                  "files": 21,
+                  "functions": 136,
+                  "over_complexity": 15,
+                  "over_length": 9,
+                  "p90": 14
+                },
+                {
+                  "name": "Assistant native",
+                  "lines": 2644,
+                  "files": 15,
+                  "functions": 99,
+                  "over_complexity": 12,
+                  "over_length": 5,
+                  "p90": 16
+                }
+              ]
+            },
+            "python": {
+              "covered": 1610,
+              "total": 1850
+            },
+            "python_static": {
+              "mi": 61.9,
+              "p90": 11,
+              "functions": 72,
+              "files": 8,
+              "components": [
+                {
+                  "name": "Python package",
+                  "lines": 1342,
+                  "files": 8,
+                  "functions": 72,
+                  "over_complexity": 8,
+                  "over_length": 3,
+                  "p90": 11
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "demo-2",
+          "tag": "v26.2",
+          "published_at": "2026-11-18T09:00:00Z",
+          "sample": {
+            "date": "2026-11-18",
+            "coverage": {
+              "covered": 5419,
+              "total": 6894,
+              "files": [
+                {
+                  "name": "core/src/project/restore.cpp",
+                  "covered": 412,
+                  "total": 968
+                },
+                {
+                  "name": "core/src/fit/session.cpp",
+                  "covered": 655,
+                  "total": 1004
+                },
+                {
+                  "name": "core/src/io/cif_reader.cpp",
+                  "covered": 801,
+                  "total": 1010
+                },
+                {
+                  "name": "core/src/plot/series.cpp",
+                  "covered": 590,
+                  "total": 742
+                },
+                {
+                  "name": "core/src/model/phase.cpp",
+                  "covered": 934,
+                  "total": 1066
+                },
+                {
+                  "name": "core/include/edi/model/atom.hpp",
+                  "covered": 268,
+                  "total": 306
+                },
+                {
+                  "name": "core/src/io/report.cpp",
+                  "covered": 707,
+                  "total": 730
+                },
+                {
+                  "name": "core/src/units.cpp",
+                  "covered": 1052,
+                  "total": 1068
+                }
+              ]
+            },
+            "docs": {
+              "covered": 255,
+              "total": 308
+            },
+            "static": {
+              "mi": 67.4,
+              "p90": 14,
+              "files": 215,
+              "functions": 1905,
+              "logical": 24750,
+              "components": [
+                {
+                  "name": "Desktop app",
+                  "lines": 23254,
+                  "files": 96,
+                  "functions": 870,
+                  "over_complexity": 118,
+                  "over_length": 61,
+                  "p90": 15
+                },
+                {
+                  "name": "Core & headers",
+                  "lines": 11768,
+                  "files": 71,
+                  "functions": 640,
+                  "over_complexity": 74,
+                  "over_length": 38,
+                  "p90": 13
+                },
+                {
+                  "name": "Bindings",
+                  "lines": 4110,
+                  "files": 12,
+                  "functions": 150,
+                  "over_complexity": 9,
+                  "over_length": 6,
+                  "p90": 8
+                },
+                {
+                  "name": "Native CLI",
+                  "lines": 3395,
+                  "files": 21,
+                  "functions": 140,
+                  "over_complexity": 17,
+                  "over_length": 9,
+                  "p90": 14
+                },
+                {
+                  "name": "Assistant native",
+                  "lines": 2810,
+                  "files": 15,
+                  "functions": 105,
+                  "over_complexity": 12,
+                  "over_length": 5,
+                  "p90": 16
+                }
+              ],
+              "p90_cognitive": 18,
+              "p90_length": 52,
+              "p90_arguments": 7,
+              "p90_exits": 4,
+              "documentation_lines": 4178
+            },
+            "python": {
+              "covered": 1652,
+              "total": 1850
+            },
+            "checks": {
+              "Clang static analysis": "Clean",
+              "Sanitizer tests": "Passed",
+              "Docs build": "Passed",
+              "Release verification": "Passed",
+              "Ruff": "Clean"
+            },
+            "python_static": {
+              "mi": 62.7,
+              "p90": 11,
+              "files": 8,
+              "functions": 75,
+              "logical": 940,
+              "components": [
+                {
+                  "name": "Python package",
+                  "lines": 1386,
+                  "files": 8,
+                  "functions": 75,
+                  "over_complexity": 8,
+                  "over_length": 3,
+                  "p90": 11
+                }
+              ],
+              "p90_cognitive": 11,
+              "p90_length": 26,
+              "p90_arguments": 4,
+              "p90_exits": 3,
+              "documentation_lines": 188
+            },
+            "python_docs": {
+              "covered": 29,
+              "total": 34
+            }
           }
         }
       ]
