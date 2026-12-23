@@ -3,7 +3,6 @@
 import argparse
 import ast
 import base64
-from collections import Counter
 from datetime import datetime, timezone
 import json
 import math
@@ -44,6 +43,9 @@ CHECKS = {
     "Sanitizer tests": re.compile(r"addresssanitizer|threadsanitizer|asan|ubsan|sanitized", re.I),
     "Docs build": re.compile(r"docs.build|mkdocs", re.I),
 }
+# Per-function references from the README. A function above one of them is counted for its component.
+COMPLEXITY_REFERENCE = 10
+LENGTH_REFERENCE = 50
 
 
 def capture(*command, cwd=None):
@@ -66,8 +68,12 @@ def walk(space):
         yield from walk(child)
 
 
+def nearest_rank_p90(values):
+    return sorted(values)[math.ceil(0.9 * len(values)) - 1] if values else None
+
+
 def summarize(records, scope, include_locations):
-    components = Counter()
+    components = {}
     hotspots = []
     file_scores = []
     function_count = logical_lines = documentation_lines = 0
@@ -83,7 +89,12 @@ def summarize(records, scope, include_locations):
         component = next(label for path, label in scope.items() if name.startswith(path + "/"))
         metrics = file["metrics"]
         physical = metrics["loc"]["ploc"]
-        components[component] += physical
+        part = components.setdefault(component, {
+            "name": component, "lines": 0, "files": 0, "functions": 0, "over_complexity": 0, "over_length": 0, "p90": [],
+        })
+        part["lines"] += physical
+        part["files"] += 1
+        part["functions"] += metrics["nom"]["functions"]
         logical_lines += metrics["loc"]["lloc"]
         documentation_lines += metrics["loc"]["dloc"]
         function_count += metrics["nom"]["functions"]
@@ -101,6 +112,9 @@ def summarize(records, scope, include_locations):
             # BCA's exit sum includes nested callable spaces. Those have their own rows.
             nested_exits = sum(space["metrics"]["nexits"]["sum"] for space in child["spaces"])
             distributions["p90_exits"].append(function["nexits"]["sum"] - nested_exits)
+            part["p90"].append(complexity)
+            part["over_complexity"] += complexity > COMPLEXITY_REFERENCE
+            part["over_length"] += function["loc"]["ploc"] > LENGTH_REFERENCE
             row = {"score": complexity, "component": component}
             if include_locations:
                 row.update(name=child["name"], path=name, line=child["start_line"])
@@ -110,13 +124,13 @@ def summarize(records, scope, include_locations):
     hotspots.sort(key=lambda row: (-row["score"], row.get("path", ""), row.get("line", 0)))
     return {
         "mi": statistics.median(file_scores) if file_scores else None,
-        **{name: sorted(values)[math.ceil(0.9 * len(values)) - 1] if values else None
-           for name, values in distributions.items()},
+        **{name: nearest_rank_p90(values) for name, values in distributions.items()},
         "files": len(records),
         "functions": function_count,
         "logical": logical_lines,
         "documentation_lines": documentation_lines,
-        "components": [{"name": name, "lines": value} for name, value in components.most_common()],
+        "components": [{**part, "p90": nearest_rank_p90(part["p90"])}
+                       for part in sorted(components.values(), key=lambda part: -part["lines"])],
         "hotspots": hotspots[:6],
     }
 

@@ -19,7 +19,7 @@ The collector requests read access to Actions and Contents for both product repo
 
 Run the workflow manually with `collect_only=true` to download the `quality-dashboard-report` Actions artifact. Open `index.html` from the extracted archive. The same run saves its machine-readable metrics as `quality-snapshots`. Set `QUALITY_PUBLISH_LIVE` to `true` to publish live aggregates once the Pages audience is confirmed. The current Pages site is public.
 
-The workflow checks out edi main and reads each selected edi commit's `CRYSTA_COMMIT` in `pixi.toml`. It measures or reuses the exact pinned crysta commit. BCA reads the declared production C++ and Python source roots. Metrics include physical code lines, logical lines, file and function counts, median file Visual Studio MI for files with measured Halstead volume, documentation lines, and nearest-rank 90th percentiles across functions for cyclomatic complexity, cognitive complexity, physical code lines, arguments, and exits. Reports contain aggregates and public edi function links. The crysta report omits function names and source paths. The analyzers suppress diagnostics that could quote source in Actions logs.
+The workflow checks out edi main and reads each selected edi commit's `CRYSTA_COMMIT` in `pixi.toml`. It measures or reuses the exact pinned crysta commit. BCA reads the declared production C++ and Python source roots. Metrics include physical code lines, logical lines, file and function counts, median file Visual Studio MI for files with measured Halstead volume, documentation lines, and nearest-rank 90th percentiles across functions for cyclomatic complexity, cognitive complexity, physical code lines, arguments, and exits. Each component also carries its file and function counts, its own 90th percentile of cyclomatic complexity, and the number of functions above the references of 10 for cyclomatic complexity and 50 physical code lines. Older snapshots hold only the lines of each component. Reports contain aggregates and public edi function links. The crysta report omits function names and source paths. The analyzers suppress diagnostics that could quote source in Actions logs.
 
 Doxygen counts the documented declarations it extracts from public headers, excluding private members and the `detail` namespace. Python docstring coverage counts handwritten modules, public classes, and their public functions and methods. The API documentation card shows those percentages alongside BCA's count of documentation lines across the measured source. The test coverage card includes crysta's compiled Python binding coverage, measured over public API entries.
 
@@ -33,6 +33,12 @@ To sample local committed sources, install BCA 2.6.0 and optionally Doxygen, the
 python3 scripts/collect.py --crysta /path/to/crysta --edi /path/to/edi --output /tmp/quality.json
 python3 scripts/render.py --data /tmp/quality.json
 python3 scripts/render.py --data /tmp/quality.json --trends --output dist/trends.html
+```
+
+The collector's tests need only Python and Git:
+
+```sh
+python3 -m unittest discover -s tests
 ```
 
 ### Dashboard colors
