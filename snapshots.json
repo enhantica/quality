@@ -4043,7 +4043,7 @@
         },
         {
           "sha": "9a7dca458405601cb9a92d4e3da6b8527e2cfc61",
-          "date": "2026-12-24T08:54:09.824164+00:00",
+          "date": "2026-12-24T09:12:38.388677+00:00",
           "static": {
             "mi": 28.40032559728125,
             "p90": 10,
@@ -11500,7 +11500,7 @@
         },
         {
           "sha": "e5a3178b29fdc5535a5df3017e55104ff2d28046",
-          "date": "2026-12-24T08:54:09.824164+00:00",
+          "date": "2026-12-24T09:12:38.388677+00:00",
           "static": {
             "mi": 27.322741738088553,
             "p90": 15,
@@ -11690,8 +11690,8 @@
             "total": 5275
           },
           "checks": {
-            "Clang static analysis": "Cancelled",
-            "Ruff": "Cancelled",
+            "Clang static analysis": "Passed",
+            "Ruff": "Passed",
             "Sanitizer tests": "Cancelled",
             "Docs build": "Cancelled"
           },
@@ -11706,7 +11706,26 @@
               "line": 132
             }
           },
-          "crysta_pin": "9a7dca458405601cb9a92d4e3da6b8527e2cfc61"
+          "crysta_pin": "9a7dca458405601cb9a92d4e3da6b8527e2cfc61",
+          "coverage_sources": {
+            "coverage": "https://github.com/enhantica/quality/actions/runs/51539268454",
+            "python": "https://github.com/enhantica/quality/actions/runs/51539268454"
+          },
+          "coverage": {
+            "covered": 27207,
+            "total": 76782,
+            "target": 80
+          },
+          "python": {
+            "covered": 1439,
+            "total": 2287,
+            "target": 80
+          },
+          "checks_scope": {
+            "Clang static analysis": "Linux core, CLI, and bindings compilation database"
+          },
+          "checks_url": "https://github.com/enhantica/quality/actions/runs/51539268454",
+          "coverage_url": "https://github.com/enhantica/quality/actions/runs/51539268454"
         }
       ],
       "releases": [
@@ -16559,8 +16578,8 @@
               "total": 5275
             },
             "checks": {
-              "Clang static analysis": "Cancelled",
-              "Ruff": "Cancelled",
+              "Clang static analysis": "Passed",
+              "Ruff": "Passed",
               "Sanitizer tests": "Cancelled",
               "Docs build": "Cancelled"
             },
@@ -16575,7 +16594,26 @@
                 "line": 132
               }
             },
-            "crysta_pin": "9a7dca458405601cb9a92d4e3da6b8527e2cfc61"
+            "crysta_pin": "9a7dca458405601cb9a92d4e3da6b8527e2cfc61",
+            "coverage_sources": {
+              "coverage": "https://github.com/enhantica/quality/actions/runs/51539268454",
+              "python": "https://github.com/enhantica/quality/actions/runs/51539268454"
+            },
+            "coverage": {
+              "covered": 27207,
+              "total": 76782,
+              "target": 80
+            },
+            "python": {
+              "covered": 1439,
+              "total": 2287,
+              "target": 80
+            },
+            "checks_scope": {
+              "Clang static analysis": "Linux core, CLI, and bindings compilation database"
+            },
+            "checks_url": "https://github.com/enhantica/quality/actions/runs/51539268454",
+            "coverage_url": "https://github.com/enhantica/quality/actions/runs/51539268454"
           }
         }
       ]
