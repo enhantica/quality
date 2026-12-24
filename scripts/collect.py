@@ -611,7 +611,7 @@ def collect_releases(catalogue, archived, known, bca, docs, from_github):
     releases = {release["id"]: release for release in archived}
     catalogue = {row["id"]: row for row in [*archived, *catalogue]}
     commits = set(known) | {row["sha"] for row in catalogue.values()}
-    missing = {sha for sha in commits if "crysta_pin" not in known.get(sha, {})}
+    missing = {sha for sha in commits if "crysta_pin" not in known.get(sha, {}) or known[sha].get("unavailable")}
     if missing:
         with TemporaryDirectory() as temporary:
             root = Path(temporary)

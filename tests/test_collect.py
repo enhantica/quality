@@ -127,6 +127,17 @@ class CollectTest(unittest.TestCase):
         self.assertEqual(unavailable, {"sha": "b" * 40, "unavailable": True})
         self.assertEqual(fetch.call_count, 1, "a release is measured again only once")
 
+    def test_release_that_could_not_be_measured_is_tried_again(self):
+        (self.tool.parent / "notes.txt").write_text("note: skipped (generated): core/src/table.cpp\n")
+        sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=self.root, text=True).strip()
+        failed = {"sha": sha, "unavailable": True, "crysta_pin": None}
+        stored = {"id": 1, "tag": "v1", "sha": sha, "published_at": "2026-12-12", "sample": failed}
+        fetch = collect.fetch_commits
+        with mock.patch.object(collect, "fetch_commits", lambda repo, shas, root: fetch(repo, shas, root, self.root)):
+            release, = collect.collect_releases([], [stored], {sha: failed}, str(self.tool), False, False)
+        self.assertNotIn("unavailable", release["sample"])
+        self.assertEqual(release["sample"]["static"]["files"], 1)
+
     def test_other_missing_file_is_refused(self):
         with self.assertRaisesRegex(ValueError, "did not report 1 tracked"):
             self.collect("")
