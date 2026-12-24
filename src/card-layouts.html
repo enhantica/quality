@@ -492,9 +492,14 @@ function directionTable(sample, earlier) {
       return '<tr><th scope="row">'+label+'</th><td>'+shown(before,unit)+'</td><td>'+shown(now,unit)+'</td>'+change+'</tr>';
     }).join('')+'</tbody></table>';
 }
+function earlierRelease(entries, selected, sample) {
+  // The next measured release below the selected entry in the picker. Right after a release, main is the
+  // same commit, and comparing it with itself would show every number as unchanged.
+  return entries.slice(entries.indexOf(selected)+1)
+    .find(release=>!release.sample.unavailable && !(sample.sha && release.sample.sha===sample.sha));
+}
 function renderImprove(ediSnapshot) {
-  // The previous release is the next measured entry below the selected one in the picker.
-  const previous = choices.slice(choices.indexOf(selectedRelease)+1).find(release=>!release.sample.unavailable);
+  const previous = earlierRelease(choices,selectedRelease,ediSnapshot);
   document.querySelector('#improve-scope').textContent = previous
     ? 'Changes are against edi '+previous.tag+', the previous release in the picker, and the crysta SDK it pins.'
     : 'There is no earlier release to compare with.';

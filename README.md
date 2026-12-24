@@ -65,7 +65,7 @@ The dashboard marks increases of at most 10% from the previous ratio as green an
 
 ### Where to improve first
 
-Below the cards, the page shows where the selected version needs work. For each project a table lists every component with its lines, its functions, and the functions above the references of 10 for cyclomatic complexity and 50 physical code lines. Each of the two counts is followed by its change against the previous release in the picker. For edi main that is the newest release. A release without measurements is skipped. A stored release without these counts is measured again once. **no earlier value** means that this was not possible.
+Below the cards, the page shows where the selected version needs work. For each project a table lists every component with its lines, its functions, and the functions above the references of 10 for cyclomatic complexity and 50 physical code lines. Each of the two counts is followed by its change against the previous release in the picker. For edi main that is the newest release, or the one before it while main is still the released commit. A release without measurements is skipped. A stored release without these counts is measured again once. **no earlier value** means that this was not possible.
 
 For edi the section lists the 15 files with the most uncovered C++ lines. A snapshot keeps the 30 such files of a measurement. The full list stays in the measurement's artifact. It also names the C++ components without any coverage measurement, since edi's C++ coverage comes from the unit tier of its core. For crysta it shows only how many files and lines fall into each of the three coverage bands.
 
