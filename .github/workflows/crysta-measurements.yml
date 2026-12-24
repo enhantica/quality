@@ -68,7 +68,7 @@ jobs:
       - uses: prefix-dev/setup-pixi@v0.9.6
         with:
           pixi-version: v0.76.2
-          manifest-path: inputs/crysta/pixi.toml
+          manifest-path: .github/pixi/pixi.toml
           run-install: false
           cache: false
           cache-write: false

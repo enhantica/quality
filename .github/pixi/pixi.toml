@@ -1,0 +1,6 @@
+# The setup step prints a summary of the manifest it is given into the job log.
+# It gets this empty one; the measured project's own manifest is read later, quietly.
+[workspace]
+name = "quality"
+channels = ["conda-forge"]
+platforms = ["linux-64"]
