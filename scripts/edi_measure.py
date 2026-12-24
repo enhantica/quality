@@ -116,6 +116,24 @@ def native_coverage(edi, scratch, run_edi):
     return report, status
 
 
+def python_coverage(edi, scratch, run_edi):
+    junit = scratch / "pytest.xml"
+
+    def attempt(native):
+        status = run_edi("Python unit coverage", ["pixi", "run", "--frozen", "py-cov-unit"], "py-coverage-report.txt",
+                         {"PYTEST_ADDOPTS": f"--maxfail=0 --junitxml={junit}"} | native)
+        return parse_coverage("edi", scratch).get("python"), status
+
+    # edi's CI built this commit already. Its build is restored, and only one that cannot be used is made again.
+    if producer := os.environ.get("EDI_NATIVE_RUN"):
+        report, status = attempt({"EDI_NATIVE_ARTIFACT": "1", "EDI_NATIVE_PRODUCER_RUN_ID": producer})
+        if report or junit.is_file():
+            return report, status, junit_counts(junit)
+        print("The native build of edi's CI could not be used")
+    report, status = attempt({})
+    return report, status, junit_counts(junit)
+
+
 def measure(edi, crysta, scratch):
     pin = os.environ["CRYSTA_PIN"]
     if not re.fullmatch("[0-9a-f]{40}", pin) or capture("git", "rev-parse", "HEAD", cwd=crysta).strip() != pin:
@@ -124,7 +142,8 @@ def measure(edi, crysta, scratch):
     sdk = Path(qualified_sdk) if qualified_sdk else scratch / "sdk"
     runner_exports = {"GITHUB_ENV", "GITHUB_OUTPUT", "GITHUB_PATH", "GITHUB_STATE", "GITHUB_STEP_SUMMARY"}
     env = {key: value for key, value in os.environ.items() if key not in runner_exports}
-    env.update(CRYSTA_SRC=str(crysta), CRYSTA_SDK_ARCHIVES=str(sdk), NO_COLOR="1", PY_COLORS="0")
+    env.update(CRYSTA_SRC=str(crysta), CRYSTA_SDK_ARCHIVES=str(sdk), NO_COLOR="1", PY_COLORS="0",
+               GITHUB_WORKSPACE=str(edi))
     if not qualified_sdk:
         sdk.mkdir()
         sdk_status = run("Linux SDK build and qualification",
@@ -146,11 +165,7 @@ def measure(edi, crysta, scratch):
             cpp_report["files"] = repository_names(cpp_report["files"], tracked)
         reports["coverage"] = cpp_report
     if not cpp_only:
-        junit = scratch / "pytest.xml"
-        python_status = run_edi("Python unit coverage", ["pixi", "run", "--frozen", "py-cov-unit"],
-                                "py-coverage-report.txt", {"PYTEST_ADDOPTS": f"--maxfail=0 --junitxml={junit}"})
-        python_report = parse_coverage("edi", scratch).get("python")
-        counts = junit_counts(junit)
+        python_report, python_status, counts = python_coverage(edi, scratch, run_edi)
         if (python_report is not None and python_status in (0, 1) and counts
                 and counts["errors"] == 0 and counts["tests"] > counts["skipped"]):
             if counts["failures"]:
@@ -164,7 +179,9 @@ def measure(edi, crysta, scratch):
         raise RuntimeError("Neither test tier produced a verified coverage report")
 
     checks = {}
-    if not cpp_only:
+    branch = os.environ.get("EDI_BRANCH")
+    # edi's CI runs the analyzers on dev itself, and the dashboard reads their results there.
+    if not cpp_only and branch != "dev":
         ruff_status = run_edi("Ruff checks", ["pixi", "run", "--frozen", "lint", "style"], "ruff.log")
         checks = {
             "Clang static analysis": tidy_core(edi, run_edi),
@@ -176,13 +193,14 @@ def measure(edi, crysta, scratch):
         "sdk_sha": pin,
         "run_id": int(os.environ["GITHUB_RUN_ID"]),
         "checks": checks,
+        **({"branch": branch} if branch else {}),
         **reports,
     }
 
 
 if __name__ == "__main__":
     with TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as scratch:
-        receipt = measure(ROOT / "inputs" / "edi", ROOT / "inputs" / "crysta", Path(scratch))
+        receipt = measure(Path(os.environ["EDI_ROOT"]), ROOT / "inputs" / "crysta", Path(scratch))
         output = ROOT / "measurement" / "edi.json"
         output.parent.mkdir()
         output.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")

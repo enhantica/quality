@@ -1,6 +1,7 @@
 """Transfer normalized pinned-SDK receipts and schedule measurements that are missing."""
 
 import argparse
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re
@@ -8,6 +9,7 @@ import shutil
 import subprocess
 
 from collect import capture, UNREADABLE, crysta_analyzers_measured
+from edi_source import edi_waits
 
 WORKFLOW = "crysta-measurements.yml"
 
@@ -73,6 +75,9 @@ def download(repo, snapshots, directory):
 
 def queue(repo, pending, snapshots):
     if not pending:
+        return
+    if edi_waits(datetime.now(timezone.utc)):
+        print("edi's own jobs wait for a runner. The SDK measurements stay pending until the next daily refresh")
         return
     active = {measurement_pin(run) for run in workflow_runs(repo) if run["status"] != "completed"}
     for pin in pending:

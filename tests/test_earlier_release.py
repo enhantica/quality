@@ -15,13 +15,14 @@ class EarlierRelease(unittest.TestCase):
         page = (ROOT / "src" / "card-layouts.html").read_text(encoding="utf-8")
         function = re.search(r"^function earlierRelease\(.*?^}$", page, re.M | re.S)
         self.assertIsNotNone(function, "the page has no choice of the earlier release")
-        # The picker lists main first, then the releases from the newest to the oldest.
-        entries = json.dumps([None, *({"tag": tag, "sample": sample} for tag, sample in (
+        # The picker lists dev and main first, then the releases from the newest to the oldest.
+        branches = [{"tag": tag, "branch": True, "sample": {"sha": sha}} for tag, sha in (("dev", "f"), ("main", "e"))]
+        entries = json.dumps([*branches, *({"tag": tag, "sample": sample} for tag, sample in (
             ("v4", {"sha": "d"}), ("v3", {"sha": "c", "unavailable": True}), ("v2", {"sha": "b"}), ("v1", {"sha": "a"})))])
         script = (f"{function[0]}\nconst entries = {entries};"
                   "const tag = (at, sha) => earlierRelease(entries, entries[at], {sha})?.tag ?? null;"
-                  "console.log(JSON.stringify([tag(0, 'e'), tag(0, 'd'), tag(1, 'd'), tag(4, 'a'), tag(1)]));")
-        self.assertEqual(json.loads(subprocess.check_output(["node", "-e", script], text=True)), ["v4", "v2", "v2", None, "v2"])
+                  "console.log(JSON.stringify([tag(0, 'f'), tag(1, 'e'), tag(1, 'd'), tag(2, 'd'), tag(5, 'a'), tag(2)]));")
+        self.assertEqual(json.loads(subprocess.check_output(["node", "-e", script], text=True)), ["v4", "v4", "v2", "v2", None, "v2"])
 
 
 if __name__ == "__main__":

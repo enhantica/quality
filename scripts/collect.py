@@ -3,7 +3,7 @@
 import argparse
 import ast
 import base64
-from datetime import datetime, timezone
+from datetime import date, datetime, time, timedelta, timezone
 import json
 import math
 import os
@@ -43,6 +43,7 @@ CHECKS = {
     "Sanitizer tests": re.compile(r"addresssanitizer|threadsanitizer|asan|ubsan|sanitized", re.I),
     "Docs build": re.compile(r"docs.build|mkdocs", re.I),
 }
+DECIDED = {"Passed", "Failed"}
 # Per-function references from the README. A function above one of them is counted for its component.
 COMPLEXITY_REFERENCE = 10
 LENGTH_REFERENCE = 50
@@ -51,6 +52,13 @@ COVERAGE_BANDS = (50, 80)
 # A receipt lists every file. A snapshot keeps only the files with the most uncovered lines,
 # because each main sample is stored and both pages embed the whole history.
 KEPT_COVERAGE_FILES = 30
+# edi's lists of the tests whose failure its CI knows and accepts until a date. Only their numbers are kept.
+KNOWN_FAILING = {"edi": "tools/ci/known-reds.toml", "crysta": "tools/ci/crysta-known-reds.toml"}
+# The lists were started on 21 and 22 December 2026 with tests that no run had judged before. These tests did not
+# break then, so the trend begins on the second day and only what comes after it counts as new.
+LISTS_STARTED = date(2026, 12, 22)
+EDI_SOURCE = "https://github.com/enhantica/edi.git"
+STOCKHOLM = ZoneInfo("Europe/Stockholm")
 # What reading a damaged report can raise. One such report is left out, and everything else is still published.
 UNREADABLE = (AttributeError, KeyError, OSError, TypeError, ValueError)
 
@@ -225,13 +233,7 @@ def run_jobs(repo, run_id):
     return [job for page in pages for job in page["jobs"]]
 
 
-def test_results(repo, sha):
-    run = workflow_run(repo, sha, "ci.yml", "push")
-    if not run:
-        return {}, None
-    jobs = run_jobs(repo, run["databaseId"])
-    if jobs is None:
-        return {}, None
+def check_results(run, jobs):
     steps = [step for job in jobs for step in job["steps"]]
     result = {}
     for label, pattern in CHECKS.items():
@@ -248,7 +250,33 @@ def test_results(repo, sha):
             result[label] = "Partial"
         elif conclusions:
             result[label] = "Skipped"
-    return result, run["url"]
+    return result
+
+
+def test_results(repo, sha):
+    run = workflow_run(repo, sha, "ci.yml", "push")
+    jobs = run_jobs(repo, run["databaseId"]) if run else None
+    return ({}, None) if jobs is None else (check_results(run, jobs), run["url"])
+
+
+def dev_results(sha):
+    """The checks of a dev commit. The push run leaves out the analyzers, which run in the nightly and other full runs."""
+    try:
+        runs = json.loads(capture("gh", "run", "list", "--repo", "enhantica/edi", "--branch", "dev", "--workflow", "ci.yml",
+                                  "--commit", sha, "--status", "completed", "--limit", "10",
+                                  "--json", "databaseId,conclusion,event,url"))
+    except subprocess.CalledProcessError:
+        print(f"edi: the dev runs at {sha[:12]} could not be read")
+        return {}, None
+    result, url = {}, None
+    for run in runs:
+        jobs = run_jobs("edi", run["databaseId"]) if run["event"] in {"push", "workflow_dispatch"} else None
+        for label, value in check_results(run, jobs or []).items():
+            if label not in result or (value in DECIDED and result[label] not in DECIDED):
+                result[label] = value
+                if url is None or label == "Clang static analysis":
+                    url = run["url"]
+    return result, url
 
 
 def coverage_rows(table, columns):
@@ -398,6 +426,37 @@ def edi_crysta_pin(sha, root):
     return crysta_pin(manifest.stdout)
 
 
+def listed_failures(root, sha):
+    """The entries of edi's two lists at a commit, as {project: {entry: expiry date}}."""
+    lists = {}
+    for project, path in KNOWN_FAILING.items():
+        if not capture("git", "ls-tree", "--name-only", sha, "--", path, cwd=root).strip():
+            continue
+        document = tomllib.loads(capture("git", "show", f"{sha}:{path}", cwd=root))
+        entries = [*document.get("test", []), *document.get("check", [])]
+        lists[project] = {entry.get("nodeid") or (entry["check"], entry.get("error")): entry["expires"] for entry in entries}
+    return lists
+
+
+def known_failing(root, sha, week_ago=None):
+    """How many failures are listed for each project, when the first expires, and what changed in a week."""
+    try:
+        now = listed_failures(root, sha)
+        before = listed_failures(root, week_ago) if week_ago else {}
+        counts = {}
+        for project, entries in now.items():
+            counts[project] = {"count": len(entries)}
+            if entries:
+                counts[project]["next_expiry"] = min(entries.values()).isoformat()
+            if project in before:
+                counts[project].update(came=len(entries.keys() - before[project].keys()),
+                                       went=len(before[project].keys() - entries.keys()))
+        return counts
+    except (subprocess.CalledProcessError, *UNREADABLE) as error:
+        print(f"edi: the known failing tests at {sha[:12]} could not be read ({type(error).__name__})")
+        return {}
+
+
 def checked_files(files, covered, total):
     if type(files) is not list or not all(type(file) is dict for file in files):
         raise ValueError("Invalid coverage by file in the edi measurement receipt")
@@ -491,13 +550,15 @@ def collect(repo, root, bca, docs, from_github, historical=False):
         report = sample.get("coverage", {})
         if "files" in report:
             report["files"] = checked_files(repository_names(report["files"], tracked), report["covered"], report["total"])
-    if not historical or (root / "pyproject.toml").is_file():
+    if not historical or capture("git", "ls-tree", "--name-only", sha, "pyproject.toml", cwd=root):
         manifest = capture("git", "show", f"{sha}:pyproject.toml", cwd=root)
         sample["coverage_settings"] = coverage_targets(
             repo, manifest, {key: sample[key] for key in ("coverage", "python") if key in sample},
         )
     if repo == "edi":
         sample["crysta_pin"] = edi_crysta_pin(sha, root)
+        if counts := known_failing(root, sha):
+            sample["known_failing"] = counts
     return sample
 
 
@@ -705,11 +766,10 @@ def collect_edi(root, previous, catalogue, edi_measurements, bca, docs, from_git
     known.update({row["sha"]: row for row in history})
     exact_evidence(sample, known.get(sample["sha"], {}))
     known[sample["sha"]] = sample
-    zone = ZoneInfo("Europe/Stockholm")
-    day = datetime.fromisoformat(sample["date"]).astimezone(zone).date()
+    day = day_of(sample)
     history = [
         row for row in history
-        if row["sha"] != sample["sha"] or datetime.fromisoformat(row["date"]).astimezone(zone).date() != day
+        if row["sha"] != sample["sha"] or day_of(row) != day
     ]
     releases = collect_releases(catalogue, archived, known, bca, docs, from_github)
     add_component_counts("edi", [release["sample"] for release in releases], bca)
@@ -727,6 +787,96 @@ def collect_edi(root, previous, catalogue, edi_measurements, bca, docs, from_git
     }
 
 
+def day_of(sample):
+    return datetime.fromisoformat(sample["date"]).astimezone(STOCKHOLM).date()
+
+
+def trend_row(sample):
+    """What the trends show of a past day. Both pages carry the whole history, so the rest is dropped."""
+    row = {key: sample[key] for key in ("sha", "date", "crysta_pin", "measurement_run", "known_failing") if key in sample}
+    for key, kept in {"coverage": ("covered", "total"), "docs": ("covered", "total"), "static": ("mi", "p90", "files", "functions"),
+                      "python_static": ("files", "functions")}.items():
+        if sample.get(key):
+            row[key] = {name: sample[key][name] for name in kept if name in sample[key]}
+    return row
+
+
+def fetch_dev(root, source):
+    """Fetch the commits of the last weeks without their files, which Git then loads one by one when they are read."""
+    since = (datetime.now(timezone.utc) - timedelta(days=30)).date().isoformat()
+    for command in (["init", "--quiet"], ["remote", "add", "origin", str(source)],
+                    ["fetch", "--quiet", "--no-tags", "--filter=tree:0", f"--shallow-since={since}", "origin", "refs/heads/dev"]):
+        if subprocess.run(["git", *command], cwd=root, env=dict(os.environ, GIT_TERMINAL_PROMPT="0"),
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode:
+            raise RuntimeError("Could not fetch edi dev")
+    return capture("git", "rev-parse", "FETCH_HEAD", cwd=root).strip()
+
+
+def commit_before(root, sha, moment):
+    return capture("git", "rev-list", "--first-parent", "--max-count=1", f"--before={moment.isoformat()}", sha, cwd=root).strip()
+
+
+def end_of(day):
+    return datetime.combine(day, time(23, 59, 59), STOCKHOLM)
+
+
+def next_dev_commit(samples, receipts, head, now):
+    """The commit of the day's sample and the run that measured it, or None while the last sample still stands."""
+    measured = [receipt for receipt in receipts
+                if receipt.get("branch") == "dev" and re.fullmatch(r"[0-9a-f]{40}", receipt["sha"])]
+    newest = max(measured, key=lambda receipt: receipt["run_id"], default=None)
+    if newest and newest["run_id"] > max((row.get("measurement_run", 0) for row in samples), default=0):
+        return newest["sha"], newest["run_id"]
+    # Without a measurement for more than a day, the source of the newest commit is still counted.
+    if not samples or now - datetime.fromisoformat(samples[-1]["date"]) > timedelta(hours=26):
+        return head, None
+    return None, None
+
+
+def collect_dev(previous, receipts, source, bca, docs, from_github):
+    """Keep one sample a day of edi's dev branch: the last one complete, the earlier ones as the trends need them."""
+    samples = list(previous)
+    now = datetime.now(timezone.utc)
+    with TemporaryDirectory() as temporary:
+        history, tree = Path(temporary, "history"), Path(temporary, "tree")
+        history.mkdir()
+        tree.mkdir()
+        try:
+            head = fetch_dev(history, source)
+            sha, run_id = next_dev_commit(samples, receipts, head, now)
+            if sha:
+                fetch_commits("edi", {sha}, tree, None if source == EDI_SOURCE else source)
+                sample = collect_historical("edi", sha, tree, bca, docs, from_github=False)
+                if not sample.get("unavailable"):
+                    if samples and samples[-1].get("sha") == sha:
+                        exact_evidence(sample, samples[-1])
+                    week_ago = commit_before(history, sha, max(now - timedelta(days=7), end_of(LISTS_STARTED)))
+                    if counts := known_failing(history, sha, week_ago):
+                        sample["known_failing"] = counts
+                    if run_id:
+                        sample["measurement_run"] = run_id
+                    if not samples:
+                        # The lists are in Git, so their trend starts up to two weeks back.
+                        for day in (day_of(sample) - timedelta(days=days) for days in range(14, 0, -1)):
+                            if day >= LISTS_STARTED and (past := commit_before(history, sha, end_of(day))):
+                                samples.append({"sha": past, "date": end_of(day).isoformat(),
+                                                "known_failing": known_failing(history, past)})
+                    samples = [row for row in samples if day_of(row) != day_of(sample)] + [sample]
+        except (RuntimeError, subprocess.CalledProcessError, *UNREADABLE):
+            print("edi: dev could not be read, its last sample stays")
+    if not samples:
+        return []
+    latest = samples[-1] = dict(samples[-1])
+    if from_github and latest.get("checks", {}).get("Clang static analysis") not in DECIDED:
+        checks, url = dev_results(latest["sha"])
+        if checks:
+            latest.update(checks=checks, ci_url=url)
+    for receipt in receipts:
+        if receipt["sha"] == latest["sha"]:
+            merge_receipt(merge_edi_measurements, latest, receipt)
+    return [*(trend_row(row) for row in samples[:-1]), latest][-90:]
+
+
 def collect_crysta_pins(edi, previous, local_source, bca, docs, from_github, receipts):
     releases = [row["sample"] for row in edi["releases"]]
     pins = {row["crysta_pin"] for row in [*edi["samples"], *releases] if row.get("crysta_pin")}
@@ -740,6 +890,17 @@ def collect_crysta_pins(edi, previous, local_source, bca, docs, from_github, rec
             fetch_commits("crysta", missing, root, local_source)
             for sha in sorted(missing):
                 known[sha] = collect_historical("crysta", sha, root, bca, docs, from_github)
+    dev = edi.get("dev", [])
+    dev_pin = dev[-1].get("crysta_pin") if dev else None
+    if dev_pin and (dev_pin not in known or known[dev_pin].get("unavailable")):
+        with TemporaryDirectory() as temporary:
+            try:
+                fetch_commits("crysta", {dev_pin}, Path(temporary), local_source)
+                known[dev_pin] = collect_historical("crysta", dev_pin, Path(temporary), bca, docs, from_github=False)
+            except (RuntimeError, subprocess.CalledProcessError, *UNREADABLE):
+                print("crysta: the commit pinned by dev could not be read and is tried again at the next refresh")
+    if dev_pin in known:
+        pins.add(dev_pin)
     compared = {row["crysta_pin"] for row in releases if row.get("crysta_pin")}
     add_component_counts("crysta", [known[sha] for sha in sorted(compared)], bca, local_source)
     latest_pin = edi["samples"][-1].get("crysta_pin")
@@ -759,7 +920,7 @@ def collect_crysta_pins(edi, previous, local_source, bca, docs, from_github, rec
         if receipt["sha"] in pins:
             merge_receipt(merge_crysta_measurements, known[receipt["sha"]], receipt)
     requested = set(previous.get("pending_measurements", [])) | (pins - previous.get("pins", {}).keys())
-    requested.add(latest_pin)
+    requested |= {latest_pin, dev_pin}
     if releases:
         requested.add(releases[-1].get("crysta_pin"))
     return {
@@ -768,15 +929,27 @@ def collect_crysta_pins(edi, previous, local_source, bca, docs, from_github, rec
             {**known.get(row.get("crysta_pin"), {}), "date": row["date"]}
             for row in edi["samples"]
         ],
+        "dev": dev_rows(dev, known, previous.get("dev", [])),
         "pins": {sha: known[sha] for sha in sorted(pins)},
         "pending_measurements": sorted(sha for sha in pins & requested if not complete_crysta_measurements(known[sha])),
     }
+
+
+def dev_rows(dev, known, previous):
+    """One row for each dev sample of edi. The pins of past days are not kept, so their rows are carried over."""
+    stored = {row["date"]: row for row in previous}
+    rows = []
+    for index, sample in enumerate(dev):
+        row = known.get(sample.get("crysta_pin")) or stored.get(sample["date"], {})
+        rows.append({**(row if index == len(dev) - 1 else trend_row(row)), "date": sample["date"]})
+    return rows
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--crysta", type=Path, help="Read pinned commits from this local crysta repository")
     parser.add_argument("--edi", type=Path, required=True)
+    parser.add_argument("--dev", nargs="?", const=EDI_SOURCE, help="Also sample edi's dev branch, from GitHub or this repository")
     parser.add_argument("--bca", default="bca")
     parser.add_argument("--docs", action="store_true")
     parser.add_argument("--github", action="store_true")
@@ -799,6 +972,9 @@ def main():
         args.edi.resolve(), previous.get("edi", {}), catalogue.get("edi", []),
         edi_measurements, args.bca, args.docs, args.github,
     )
+    if args.dev:
+        edi["dev"] = collect_dev(previous.get("edi", {}).get("dev", []), edi_measurements, args.dev,
+                                 args.bca, args.docs, args.github)
     crysta = collect_crysta_pins(
         edi, previous.get("crysta", {}), args.crysta.resolve() if args.crysta else None,
         args.bca, args.docs, args.github, receipts,

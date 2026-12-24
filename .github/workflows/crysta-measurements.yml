@@ -47,7 +47,7 @@ jobs:
           from pathlib import Path
           pin = os.environ["CRYSTA_PIN"]
           edi = json.loads(Path("history/snapshots.json").read_text())["projects"]["edi"]
-          snapshots = [*edi["samples"], *(row["sample"] for row in edi["releases"])]
+          snapshots = [*edi["samples"], *edi.get("dev", []), *(row["sample"] for row in edi["releases"])]
           users = [row for row in snapshots if row.get("crysta_pin") == pin]
           if not re.fullmatch("[0-9a-f]{40}", pin) or not users:
               raise SystemExit("The requested commit is missing from edi's recorded SDK pins")
