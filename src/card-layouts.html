@@ -72,6 +72,7 @@ a:focus-visible {outline:2px solid var(--info);outline-offset:2px}
 .counts {min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:var(--font-meta);color:var(--info);font-variant-numeric:tabular-nums;white-space:nowrap}
 .counts::before {content:'·';margin-right:4px;color:var(--muted)}
 .footer {display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap;padding-top:15px;color:var(--muted);font-size:var(--font-meta)}
+#refresh-note.stale {color:var(--fail);font-weight:600}
 .legend {display:flex;gap:13px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
 .legend b {color:var(--tone);margin-right:4px;font-weight:600}
 .sr {position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%);white-space:nowrap}
@@ -110,6 +111,7 @@ a:focus-visible {outline:2px solid var(--info);outline-offset:2px}
       <li class="measured"><b aria-hidden="true">•</b>Measured</li>
       <li class="missing"><b aria-hidden="true">–</b>No report</li>
     </ul>
+    <span id="refresh-note"></span>
     <span id="demo-label" hidden>Demo data</span>
     <a id="trends-link" href="trends.html">Trends and components ↗</a>
   </footer>
@@ -574,6 +576,20 @@ picker.addEventListener('focusout',event=>{
 document.addEventListener('pointerdown',event=>{
   if (!picker.contains(event.target)) closeMenu();
 });
+// The page is static, so only the reader's clock can tell that the refreshes have stopped.
+function refreshNote(date, now) {
+  if (!date) return {text:'',stale:false};
+  const day = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/Stockholm'})
+    .format(new Date(date));
+  const stale = now-new Date(date) > 48*3600*1000;
+  return {text:(stale ? 'Not refreshed since ' : 'Refreshed ')+day,stale};
+}
+if (!data.demo) {
+  const note = refreshNote(mainSnapshot?.date,new Date());
+  const element = document.querySelector('#refresh-note');
+  element.textContent = note.text;
+  element.classList.toggle('stale',note.stale);
+}
 document.querySelector('#demo-label').hidden = !data.demo;
 renderSnapshot();
 </script>
