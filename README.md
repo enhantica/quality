@@ -37,7 +37,7 @@ python3 scripts/render.py --data /tmp/quality.json
 python3 scripts/render.py --data /tmp/quality.json --trends --output dist/trends.html
 ```
 
-The collector's tests need only Python and Git:
+The tests need Python and Git, and Node for the two that read the page. They run for every pull request and every push to main:
 
 ```sh
 python3 -m unittest discover -s tests
