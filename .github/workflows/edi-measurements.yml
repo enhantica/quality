@@ -78,9 +78,9 @@ jobs:
           edi_sha="$(git -C inputs/edi rev-parse HEAD)"
           run_ids="$(gh run list --repo enhantica/edi --workflow ci.yml --commit "$edi_sha" --limit 5 --json databaseId --jq '.[].databaseId')"
           for run_id in $run_ids; do
-            job_id="$(gh api "repos/enhantica/edi/actions/runs/$run_id/jobs?per_page=100" --jq '[.jobs[] | select(.name == "crysta-sdk / crysta SDK · linux-64" and .conclusion == "success")] | .[0].id // empty')"
+            job_id="$(gh api "repos/enhantica/edi/actions/runs/$run_id/jobs?per_page=100" --jq '[.jobs[] | select(.name == "crysta-sdk / crysta SDK · linux-64" and .conclusion == "success")] | .[0].id // empty')" || continue
             if [[ -z "$job_id" ]]; then continue; fi
-            sdk="$(gh api "repos/enhantica/edi/actions/runs/$run_id/artifacts" --jq '[.artifacts[] | select(.name == "crysta-sdk-linux-64" and .expired == false)] | .[0].id // empty')"
+            sdk="$(gh api "repos/enhantica/edi/actions/runs/$run_id/artifacts" --jq '[.artifacts[] | select(.name == "crysta-sdk-linux-64" and .expired == false)] | .[0].id // empty')" || continue
             if [[ -z "$sdk" ]]; then continue; fi
             download="$RUNNER_TEMP/edi-sdk-download"
             gh run download "$run_id" --repo enhantica/edi --name crysta-sdk-linux-64 --dir "$download"

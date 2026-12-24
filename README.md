@@ -13,7 +13,9 @@ python3 scripts/render.py --trends --output dist/trends.html
 
 ## Collection and publishing
 
-The dashboard refreshes daily at 08:25 Stockholm time, on pushes to this repo’s main branch, and on dispatch. At 25 minutes past each other hour it looks for a new edi release or a changed edi main SDK pin. The edi measurement workflow runs daily at 07:15 and also triggers a dashboard refresh after a successful run. Enable GitHub Actions as the Pages source. Until live publication is enabled, deploys contain only the demo.
+The dashboard refreshes daily at 08:25 Stockholm time, on pushes to this repo’s main branch, and on dispatch. At 25 minutes past each other hour it looks for a new edi release or a changed edi main SDK pin, and refreshes if the last refresh is more than 36 hours old. The edi measurement workflow runs daily at 07:15 and also triggers a dashboard refresh after a successful run. Enable GitHub Actions as the Pages source. Until live publication is enabled, deploys contain only the demo.
+
+The footer gives the date of the last refresh. After two days without one it reads **Not refreshed since** in red.
 
 The collector requests read access to Actions and Contents for both product repositories. It uses the existing Enhantica app configuration by default. The repository variable `QUALITY_APP_ID` and secret `QUALITY_APP_KEY` can point it to a different app.
 

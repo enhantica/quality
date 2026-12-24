@@ -1,6 +1,7 @@
 """Find published product releases and resolve their exact tag commits."""
 
 import argparse
+from datetime import datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
@@ -56,6 +57,11 @@ def release_changed(catalogue, history):
     return False
 
 
+def overdue(samples, now):
+    """The daily run can fail or start many hours late. The next hourly run then takes its place."""
+    return not samples or now - datetime.fromisoformat(samples[-1]["date"]) > timedelta(hours=36)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--history", type=Path, required=True)
@@ -70,7 +76,8 @@ def main():
     )
     main = prior.get("projects", {}).get("edi", {}).get("samples", [])
     previous_pin = main[-1].get("crysta_pin") if main else None
-    changed = release_changed(catalogue, prior) or crysta_pin(manifest) != previous_pin
+    changed = (release_changed(catalogue, prior) or crysta_pin(manifest) != previous_pin
+               or overdue(main, datetime.now(timezone.utc)))
     if output := os.environ.get("GITHUB_OUTPUT"):
         with open(output, "a", encoding="utf-8") as stream:
             print(f"changed={str(changed).lower()}", file=stream)
