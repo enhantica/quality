@@ -50,13 +50,14 @@ class Plan(Quiet):
         self.assertEqual(self.choose(runs, "done", built={8, 7, 6, 5}), "built")
         self.assertIsNone(self.choose(runs, "done", built={6, 5}))
 
-    def plan(self, edi, own=(), waits=False, main="m" * 40):
+    def plan(self, edi, own=(), waits=False, main="m" * 40, jobs=()):
         answers = {"edi-measurements.yml": list(own), "ci.yml": [run(9, "new")]}
 
         def answer(*command, cwd=None):
             return json.dumps(answers[command[command.index("--workflow") + 1]])
         with mock.patch.object(edi_source, "capture", answer), mock.patch.object(edi_source, "edi_waits", return_value=waits), \
                 mock.patch.object(edi_source, "holds", return_value=True), \
+                mock.patch.object(edi_source, "run_jobs", lambda repo, number: jobs), \
                 mock.patch.object(edi_source, "dev_commit", lambda runs, measured, now: None if measured == "new" else "new"), \
                 mock.patch.object(edi_source, "api", return_value={"sha": main}):
             return edi_source.plan(edi, "enhantica/quality", 50, NOW)
@@ -72,11 +73,21 @@ class Plan(Quiet):
         edi["dev"][0]["date"] = (NOW - timedelta(days=1)).isoformat()
         self.assertEqual(self.plan(edi), ("new", "dev"))
 
-    def test_nothing_starts_after_a_failure_of_the_day_or_while_edi_waits(self):
+    def test_one_attempt_a_day_for_each_branch(self):
+        def job(*steps, conclusion="failure"):
+            return {"name": "measure", "conclusion": conclusion, "steps": [{"name": name} for name in steps]}
+        edi, main = {"samples": [], "releases": []}, ("m" * 40, "main")
+        own = [run(50, "s", conclusion=""), run(49, "s", conclusion="failure")]
+        for jobs, chosen in (([job("Measure edi dev")], main), ([job("Measure edi dev", conclusion="cancelled")], main),
+                             ([job("Measure edi main", conclusion="success")], ("new", "dev")),
+                             ([job("Measure edi dev"), job("Measure edi main")], ("", "")), ([job()], ("", "")), (None, ("", "")),
+                             ([job(conclusion="skipped")], ("new", "dev")), ([{"name": "plan", "conclusion": "failure", "steps": []}], ("new", "dev"))):
+            self.assertEqual(self.plan(edi, own=own, jobs=jobs), chosen, jobs)
+        self.assertEqual(self.plan(edi, own=[run(49, "s", conclusion="failure", hours=20)], jobs=None), ("new", "dev"))
+
+    def test_nothing_starts_while_edi_waits(self):
         edi = {"samples": [], "releases": []}
         self.assertEqual(self.plan(edi, waits=True), ("", ""))
-        self.assertEqual(self.plan(edi, own=[run(50, "s", conclusion=""), run(49, "s", conclusion="failure")]), ("", ""))
-        self.assertEqual(self.plan(edi, own=[run(50, "s", conclusion=""), run(49, "s", conclusion="failure", hours=20)]), ("new", "dev"))
 
     def test_edi_waits_only_for_linux_runners(self):
         def job(status, label, name="native"):

@@ -89,7 +89,7 @@ python3 scripts/direction.py --data /tmp/quality.json
 
 ### edi measurement workflow
 
-**edi coverage and static checks** measures one commit of edi dev a day, and edi main once after it has changed. It starts at a quarter past 3, 5, 7, 9 or 11, at the first of these times when no Linux job of edi waits for a runner, because both repositories share the organisation's runners. After a failed measurement it waits for the next day.
+**edi coverage and static checks** measures one commit of edi dev a day, and edi main once after it has changed. It starts at a quarter past 3, 5, 7, 9 or 11, at the first of these times when no Linux job of edi waits for a runner, because both repositories share the organisation's runners. dev and main each get at most one attempt a day, so a failed measurement of dev does not hold back main.
 
 For dev it takes a commit that edi's own CI has built and builds neither the SDK nor edi's native code again. Only the instrumented build for the C++ coverage is its own, since edi's CI makes none. It takes the commit of a complete run from the last 36 hours if there is one, otherwise the newest push. The clang-tidy and Ruff results of dev are read from edi's own runs. Clang-tidy runs only in the complete ones, and without one it reads **No report**.
 

@@ -64,6 +64,9 @@ jobs:
       EDI_SHA: ${{ needs.plan.outputs.sha }}
       EDI_BRANCH: ${{ needs.plan.outputs.branch }}
     steps:
+      # The plan of a later run reads the branch from this name.
+      - name: Measure edi ${{ needs.plan.outputs.branch || 'commit' }}
+        run: echo "$EDI_SHA"
       - uses: actions/checkout@v5
         with:
           persist-credentials: false

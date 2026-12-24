@@ -71,9 +71,20 @@ def dev_commit(runs, measured, now, holds=holds):
 
 
 def tried_today(runs, own_run, now):
-    """Whether an earlier run of the day failed or still measures. One attempt a day is enough."""
-    return any(run["databaseId"] != own_run and datetime.fromisoformat(run["createdAt"]).astimezone(ZONE).date() == now.astimezone(ZONE).date()
-               and run["conclusion"] in {"failure", "timed_out", "", None} for run in runs)
+    """The branches that earlier runs of the day measured, whatever came of it. One attempt a day is enough for each."""
+    tried = set()
+    for run in runs:
+        if run["databaseId"] == own_run or datetime.fromisoformat(run["createdAt"]).astimezone(ZONE).date() != now.astimezone(ZONE).date():
+            continue
+        jobs = run_jobs("quality", run["databaseId"])
+        if jobs is None:
+            return {"dev", "main"}
+        for job in jobs:
+            if job["name"] == "measure" and job["conclusion"] != "skipped":
+                # The first step of the job names the branch. A job that ended before it counts for both.
+                names = {step["name"] for step in job["steps"]}
+                tried |= {branch for branch in ("dev", "main") if f"Measure edi {branch}" in names} or {"dev", "main"}
+    return tried
 
 
 def plan(edi, repo, own_run, now):
@@ -81,20 +92,24 @@ def plan(edi, repo, own_run, now):
     fields = "databaseId,headSha,event,status,conclusion,createdAt"
     own = json.loads(capture("gh", "run", "list", "--repo", repo, "--workflow", "edi-measurements.yml", "--event", "schedule",
                              "--limit", "10", "--json", fields))
-    if tried_today(own, own_run, now):
-        print("Today's measurement failed or is still going")
+    tried = tried_today(own, own_run, now)
+    if tried == {"dev", "main"}:
+        print("dev and main had their attempt today")
         return "", ""
     if edi_waits(now):
         print("edi's own jobs wait for a runner, so this measurement leaves them the place")
         return "", ""
     measured = next((row for row in reversed(edi.get("dev", [])) if row.get("measurement_run")), {})
     today = now.astimezone(ZONE).date()
-    if not measured or datetime.fromisoformat(measured["date"]).astimezone(ZONE).date() != today:
+    if "dev" not in tried and (not measured or datetime.fromisoformat(measured["date"]).astimezone(ZONE).date() != today):
         runs = json.loads(capture("gh", "run", "list", "--repo", EDI, "--workflow", "ci.yml", "--branch", "dev",
                                   "--limit", "60", "--json", fields))
         if sha := dev_commit(runs, measured.get("sha"), now):
             return sha, "dev"
         print("No new dev commit with a finished Linux build")
+    if "main" in tried:
+        print("edi main had its attempt today")
+        return "", ""
     main = api(f"repos/{EDI}/commits/main")["sha"]
     known = [*edi["samples"], *(release["sample"] for release in edi["releases"])]
     if not any(row.get("sha") == main and row.get("coverage") and row.get("python") for row in known):
