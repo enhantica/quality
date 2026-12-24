@@ -862,7 +862,7 @@ def collect_dev(previous, receipts, source, bca, docs, from_github):
                                 samples.append({"sha": past, "date": end_of(day).isoformat(),
                                                 "known_failing": known_failing(history, past)})
                     samples = [row for row in samples if day_of(row) != day_of(sample)] + [sample]
-        except (RuntimeError, subprocess.CalledProcessError):
+        except (RuntimeError, subprocess.CalledProcessError, *UNREADABLE):
             print("edi: dev could not be read, its last sample stays")
     if not samples:
         return []
@@ -897,8 +897,8 @@ def collect_crysta_pins(edi, previous, local_source, bca, docs, from_github, rec
             try:
                 fetch_commits("crysta", {dev_pin}, Path(temporary), local_source)
                 known[dev_pin] = collect_historical("crysta", dev_pin, Path(temporary), bca, docs, from_github=False)
-            except RuntimeError:
-                print("crysta: the commit pinned by dev could not be fetched and is tried again at the next refresh")
+            except (RuntimeError, subprocess.CalledProcessError, *UNREADABLE):
+                print("crysta: the commit pinned by dev could not be read and is tried again at the next refresh")
     if dev_pin in known:
         pins.add(dev_pin)
     compared = {row["crysta_pin"] for row in releases if row.get("crysta_pin")}

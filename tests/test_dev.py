@@ -142,6 +142,12 @@ class Dev(unittest.TestCase):
         self.assertEqual(self.collect(rows), rows)
         self.assertEqual(self.collect(), [])
 
+    def test_any_fault_in_a_dev_sample_keeps_the_earlier_ones(self):
+        rows = [{**self.collect()[-1], "date": (NOW - timedelta(days=2)).isoformat()}]
+        for fault in (KeyError("x"), AttributeError(), subprocess.CalledProcessError(1, "git")):
+            with mock.patch.object(collect, "collect_historical", side_effect=fault):
+                self.assertEqual(self.collect(rows), rows)
+
     def test_analyzers_come_from_the_complete_run(self):
         def step(name, conclusion):
             return {"name": name, "conclusion": conclusion}
@@ -175,9 +181,10 @@ class PinnedByDev(unittest.TestCase):
         self.assertEqual(self.pins(crysta, "new")["dev"][0], crysta["dev"][0])
 
     def test_pin_that_cannot_be_fetched_stops_nothing(self):
-        crysta = self.pins({"pins": {"a": {"sha": "a"}}}, "new", fetch=RuntimeError)
-        self.assertEqual((sorted(crysta["pins"]), crysta["pending_measurements"]), (["a"], ["a"]))
-        self.assertEqual(crysta["dev"][1], {"date": "2026-12-24"})
+        for fault in (RuntimeError, KeyError):
+            crysta = self.pins({"pins": {"a": {"sha": "a"}}}, "new", fetch=fault)
+            self.assertEqual((sorted(crysta["pins"]), crysta["pending_measurements"]), (["a"], ["a"]))
+            self.assertEqual(crysta["dev"][1], {"date": "2026-12-24"})
 
 
 if __name__ == "__main__":
