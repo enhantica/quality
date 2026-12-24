@@ -96,6 +96,7 @@ jobs:
             lib/easydiffraction
             app/src
             assistant/native
+            tools/ci
       - name: Install BCA and Doxygen
         if: env.COLLECT_METRICS == 'true' && steps.plan.outputs.refresh == 'true'
         env:
@@ -147,7 +148,7 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.source-token.outputs.token }}
         run: >-
-          python3 scripts/collect.py --edi inputs/edi --docs --github
+          python3 scripts/collect.py --edi inputs/edi --dev --docs --github
           --history history/snapshots.json --edi-measurements history/edi
           --crysta-measurements history/crysta
           --release-catalogue "$RUNNER_TEMP/releases.json" --output history/snapshots.json
@@ -233,7 +234,7 @@ jobs:
           sha="$(jq -r '.projects.edi.releases[-1].sample | select(.crysta_pin and ((.coverage and .python) | not)) | .sha // empty' history/snapshots.json)"
           if [[ -z "$sha" ]]; then exit 0; fi
           if [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then exit 1; fi
-          prior="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow edi-measurements.yml --branch main --limit 30 --json displayTitle,conclusion --jq "[.[] | select(.displayTitle == \"edi metrics $sha\" and .conclusion != \"cancelled\")] | length")"
+          prior="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow edi-measurements.yml --branch main --limit 100 --json displayTitle,conclusion --jq "[.[] | select(.displayTitle == \"edi metrics $sha\" and .conclusion != \"cancelled\")] | length")"
           if [[ "$prior" == 0 ]]; then
             gh workflow run edi-measurements.yml --repo "$GITHUB_REPOSITORY" --ref main -f "edi_sha=$sha"
           fi
