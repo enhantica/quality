@@ -1,53 +1,84 @@
 name: edi coverage and static checks
-run-name: edi metrics ${{ inputs.edi_sha || 'main' }}
+run-name: edi metrics ${{ inputs.edi_sha || 'of the day' }}
 
 on:
   workflow_dispatch:
     inputs:
       edi_sha:
-        description: Full edi commit SHA to measure (blank for main)
+        description: Full edi commit SHA to measure (blank for what the day still lacks)
         type: string
       cpp_only:
         description: Retry C++ coverage without running the other checks
         type: boolean
         default: false
   schedule:
-    - cron: '15 7 * * *'
+    # Each of the five times measures at most one commit, and only what is still missing.
+    - cron: '15 3,5,7,9,11 * * *'
       timezone: Europe/Stockholm
 
 permissions:
   contents: read
 
 concurrency:
-  group: quality-edi-measurements-${{ inputs.edi_sha || 'main' }}-${{ inputs.cpp_only && 'cpp' || 'all' }}
+  group: quality-edi-measurements-${{ inputs.edi_sha || 'day' }}-${{ inputs.cpp_only && 'cpp' || 'all' }}
   cancel-in-progress: false
 
 jobs:
-  measure:
+  plan:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    # A commit without an edi CI run has no SDK to reuse. Building it takes over 40 minutes
-    # before the coverage build starts, and the whole job then needs about 80.
-    timeout-minutes: 120
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      sha: ${{ steps.plan.outputs.sha }}
+      branch: ${{ steps.plan.outputs.branch }}
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - name: Validate the optional edi commit
+      - uses: actions/checkout@v5
+        with:
+          ref: metrics-history
+          path: history
+          persist-credentials: false
+      - name: Choose the commit to measure
+        id: plan
         env:
+          GH_TOKEN: ${{ github.token }}
           EDI_SHA: ${{ inputs.edi_sha }}
-        run: |
-          if [[ -n "$EDI_SHA" && ! "$EDI_SHA" =~ ^[0-9a-f]{40}$ ]]; then
-            echo 'Expected a full edi commit SHA'
-            exit 1
-          fi
+        run: python3 scripts/edi_source.py plan --sha "$EDI_SHA" --history history/snapshots.json
+
+  measure:
+    needs: plan
+    if: needs.plan.outputs.sha != ''
+    runs-on: ubuntu-24.04
+    # A commit without an edi CI run has no SDK to reuse. Building it takes over 40 minutes
+    # before the coverage build starts, and the whole job then needs about 80.
+    # With the builds of edi's own CI, as always on dev, it needs about 25.
+    timeout-minutes: 120
+    env:
+      # The native build of edi's CI is accepted only in the folder it was made in.
+      EDI_ROOT: /home/runner/work/edi/edi
+      EDI_SHA: ${{ needs.plan.outputs.sha }}
+      EDI_BRANCH: ${{ needs.plan.outputs.branch }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/checkout@v5
         with:
           repository: enhantica/edi
-          ref: ${{ inputs.edi_sha || 'main' }}
+          ref: ${{ needs.plan.outputs.sha }}
           path: inputs/edi
           fetch-depth: 0
           persist-credentials: false
+      - name: Give the checkout the folder it has in edi's CI
+        run: |
+          mkdir -p "$(dirname "$EDI_ROOT")"
+          mv inputs/edi "$EDI_ROOT"
+          ln -s "$EDI_ROOT" inputs/edi
       - name: Read the locked crysta commit
         id: pin
         working-directory: inputs/edi
@@ -69,37 +100,14 @@ jobs:
           path: inputs/crysta
           token: ${{ steps.source-token.outputs.token }}
           persist-credentials: false
-      - name: Find a qualified Linux SDK from the same edi commit
+      - name: Reuse the SDK and the native build of edi's CI
         env:
           GH_TOKEN: ${{ steps.source-token.outputs.token }}
           CRYSTA_PIN: ${{ steps.pin.outputs.sha }}
-        run: |
-          set -euo pipefail
-          edi_sha="$(git -C inputs/edi rev-parse HEAD)"
-          run_ids="$(gh run list --repo enhantica/edi --workflow ci.yml --commit "$edi_sha" --limit 5 --json databaseId --jq '.[].databaseId')"
-          for run_id in $run_ids; do
-            job_id="$(gh api "repos/enhantica/edi/actions/runs/$run_id/jobs?per_page=100" --jq '[.jobs[] | select(.name == "crysta-sdk / crysta SDK · linux-64" and .conclusion == "success")] | .[0].id // empty')" || continue
-            if [[ -z "$job_id" ]]; then continue; fi
-            sdk="$(gh api "repos/enhantica/edi/actions/runs/$run_id/artifacts" --jq '[.artifacts[] | select(.name == "crysta-sdk-linux-64" and .expired == false)] | .[0].id // empty')" || continue
-            if [[ -z "$sdk" ]]; then continue; fi
-            download="$RUNNER_TEMP/edi-sdk-download"
-            gh run download "$run_id" --repo enhantica/edi --name crysta-sdk-linux-64 --dir "$download"
-            archive="crysta-sdk-$CRYSTA_PIN-linux-64.tar.gz"
-            (
-              cd "$download"
-              sha256sum -- "$archive" | cmp -s - "$archive.sha256"
-            )
-            sdk_dir="$RUNNER_TEMP/edi-qualified-sdk"
-            mkdir -p "$sdk_dir"
-            mv -- "$download/$archive" "$sdk_dir/"
-            rm -rf -- "$download"
-            printf 'EDI_QUALIFIED_SDK=%s\n' "$sdk_dir" >> "$GITHUB_ENV"
-            printf 'Using qualified Linux SDK from edi run %s\n' "$run_id"
-            break
-          done
+        run: python3 -u scripts/edi_source.py reuse --sha "$EDI_SHA" --pin "$CRYSTA_PIN" --edi "$EDI_ROOT"
       - uses: ./inputs/edi/.github/actions/setup-pixi
         with:
-          manifest-path: inputs/edi/pixi.toml
+          manifest-path: ${{ env.EDI_ROOT }}/pixi.toml
           environments: default
           cache: false
       - name: Run source-safe Linux measurements
