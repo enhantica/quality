@@ -66,6 +66,8 @@ def measure(phase, root):
         junit = scratch / "pytest.xml"
         if phase == "python":
             env["PYTEST_ADDOPTS"] = f"--junitxml={junit}"
+            # edi's CI runs this suite from its own checkout, and some tests read edi's files from there.
+            env["GITHUB_WORKSPACE"] = str(root.parent / "edi")
             (root / "build" / "python-surface-coverage.json").unlink(missing_ok=True)
         elif phase == "coverage":
             (root / "build" / "coverage-unit" / "coverage-report.txt").unlink(missing_ok=True)
