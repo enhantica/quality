@@ -188,13 +188,26 @@ def workflow_run(repo, sha, workflow, event):
     return rows[0] if rows else None
 
 
+def run_jobs(repo, run_id):
+    try:
+        pages = json.loads(capture("gh", "api", "--paginate", "--slurp",
+                                   f"repos/enhantica/{repo}/actions/runs/{run_id}/jobs?per_page=100"))
+    except subprocess.CalledProcessError:
+        # GitHub can answer with a server error for the same run for days. The checks of one
+        # commit then have no report, and everything else is still published.
+        print(f"{repo}: the job list of run {run_id} could not be read")
+        return None
+    return [job for page in pages for job in page["jobs"]]
+
+
 def test_results(repo, sha):
     run = workflow_run(repo, sha, "ci.yml", "push")
     if not run:
         return {}, None
-    pages = json.loads(capture("gh", "api", "--paginate", "--slurp",
-                               f"repos/enhantica/{repo}/actions/runs/{run['databaseId']}/jobs?per_page=100"))
-    steps = [step for page in pages for job in page["jobs"] for step in job["steps"]]
+    jobs = run_jobs(repo, run["databaseId"])
+    if jobs is None:
+        return {}, None
+    steps = [step for job in jobs for step in job["steps"]]
     result = {}
     for label, pattern in CHECKS.items():
         conclusions = {step["conclusion"] for step in steps if pattern.search(step["name"])}
@@ -280,8 +293,7 @@ def coverage_results(repo, sha):
         return {}
     receipt = {"coverage_url": run["url"]}
     if run["conclusion"] != "success":
-        jobs = json.loads(capture("gh", "api", "--paginate", "--slurp",
-                                  f"repos/enhantica/{repo}/actions/runs/{run['databaseId']}/jobs?per_page=100"))
+        jobs = run_jobs(repo, run["databaseId"]) or []
         required = {
             "crysta": ("C++ unit coverage, gated", "Python surface coverage, gated",
                        "Upload the coverage reports + lcov export"),
@@ -290,7 +302,7 @@ def coverage_results(repo, sha):
         # An unrelated failure after the upload does not invalidate measurements.
         if not any(all(any(step["name"].startswith(prefix) and step["conclusion"] == "success"
                            for step in job["steps"]) for prefix in required)
-                   for page in jobs for job in page["jobs"]):
+                   for job in jobs):
             return receipt
     with TemporaryDirectory() as temporary:
         artifacts = json.loads(capture("gh", "api",
