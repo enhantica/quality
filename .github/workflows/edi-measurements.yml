@@ -26,7 +26,9 @@ jobs:
   measure:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 55
+    # A commit without an edi CI run has no SDK to reuse. Building it takes over 40 minutes
+    # before the coverage build starts, and the whole job then needs about 80.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v5
         with:
