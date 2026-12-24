@@ -89,6 +89,7 @@ a:focus-visible {outline:2px solid var(--info);outline-offset:2px}
 .range-list li::before {content:'';width:6px;height:6px;margin-top:.46em;align-self:start;border-radius:50%;background:var(--tone)}
 .range-list b {color:var(--tone);font-weight:600}
 .improve {margin-top:22px}
+.improve.known {margin:0 0 14px}
 .improve > h2 {margin:0;font-size:var(--font-metric);font-weight:650;letter-spacing:-.02em}
 .improve p {margin:4px 0 0;color:var(--muted);font-size:var(--font-meta)}
 .improve > p {margin:2px 0 12px}
@@ -112,10 +113,11 @@ a:focus-visible {outline:2px solid var(--info);outline-offset:2px}
     <h1>Code quality</h1>
     <div class="snapshot-picker" id="snapshot-picker">
       <button class="snapshot-trigger" type="button" id="snapshot-trigger" aria-haspopup="listbox"
-        aria-controls="snapshot-menu" aria-expanded="false">edi main</button>
+        aria-controls="snapshot-menu" aria-expanded="false">edi</button>
       <div class="snapshot-menu" id="snapshot-menu" role="listbox" aria-label="edi snapshot" hidden></div>
     </div>
   </header>
+  <section class="improve known" id="known" hidden></section>
   <section class="grid" aria-label="Metric cards for crysta and edi" id="cards"></section>
   <section class="improve" aria-labelledby="improve-title">
     <h2 id="improve-title">Where to improve first</h2>
@@ -153,8 +155,14 @@ const snapshotMenu = document.querySelector('#snapshot-menu');
 const mainSnapshot = data.projects.edi.samples.at(-1);
 const releases = data.projects.edi.releases ?? [];
 const newestFirst = releases.slice().reverse();
-const choices = [null,...newestFirst];
-let selectedRelease = newestFirst[0] ?? null;
+// dev is what developers change, so the page opens on it. main is the released state until the next release.
+const devSnapshot = data.projects.edi.dev?.at(-1);
+const choices = [
+  ...(devSnapshot ? [{tag:'dev',branch:true,sample:devSnapshot}] : []),
+  {tag:'main',branch:true,sample:mainSnapshot},
+  ...newestFirst,
+];
+let selected = devSnapshot ? choices[0] : newestFirst[0] ?? choices[0];
 
 function snapshotLabel(version, snapshot) {
   const pin = snapshot?.crysta_pin;
@@ -167,7 +175,8 @@ function snapshotFor(project, ediSnapshot) {
   const pin = ediSnapshot?.crysta_pin;
   const sample = data.projects.crysta.pins?.[pin];
   if (pin && sample?.sha === pin) return sample;
-  return data.demo ? data.projects.crysta.samples.at(-1) ?? {} : {};
+  if (!data.demo) return {};
+  return (ediSnapshot === devSnapshot && data.projects.crysta.dev?.at(-1)) || (data.projects.crysta.samples.at(-1) ?? {});
 }
 const statusSymbols = {pass:'✓',review:'!',fail:'×'};
 const statusLabels = {pass:'Within reference',review:'Review',fail:'Needs attention',missing:'No report'};
@@ -280,10 +289,11 @@ function averageFunctions(report) {
 function density(project, language, report) {
   const ratio = averageFunctions(report);
   if (ratio == null) return reading(null,densityReference);
-  const previous = selectedRelease
-    ? releases.filter(release=>release.published_at<selectedRelease.published_at).map(release=>release.sample)
-    : data.projects.edi.samples.slice(0,-1);
-  const prior = previous.slice().reverse().map(snapshot=>snapshotFor(project,snapshot))
+  const previous = selected.tag === 'dev' ? data.projects[project].dev.slice(0,-1)
+    : (selected.branch ? data.projects.edi.samples.slice(0,-1)
+      : releases.filter(release=>release.published_at<selected.published_at).map(release=>release.sample))
+      .map(snapshot=>snapshotFor(project,snapshot));
+  const prior = previous.slice().reverse()
     .map(sample=>averageFunctions(sample[metricsByLanguage[language]])).find(value=>value!=null);
   const change = prior > 0 ? Math.round((ratio/prior-1)*1e8)/1e6 : null;
   const detail = change == null ? 'No prior positive ratio for this project and language.'
@@ -496,13 +506,44 @@ function earlierRelease(entries, selected, sample) {
   // The next measured release below the selected entry in the picker. Right after a release, main is the
   // same commit, and comparing it with itself would show every number as unchanged.
   return entries.slice(entries.indexOf(selected)+1)
-    .find(release=>!release.sample.unavailable && !(sample.sha && release.sample.sha===sample.sha));
+    .find(release=>!release.branch && !release.sample.unavailable && !(sample.sha && release.sample.sha===sample.sha));
+}
+function measuredAt(sample) {
+  if (!/^[0-9a-f]{40}$/.test(sample.sha ?? '')) return '';
+  return 'Measured on '+shortDate(sample.date)+' at commit <a href="https://github.com/enhantica/edi/commit/'+sample.sha+'">'+
+    sample.sha.slice(0,7)+'</a>. ';
+}
+function shortDate(date) {
+  return new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/Stockholm'}).format(new Date(date));
+}
+function expiry(date, now) {
+  if (!date) return {text:'–',tone:''};
+  // An entry stops counting at the start of its day, in UTC.
+  const days = Math.ceil((new Date(date)-now)/(24*3600*1000));
+  return {text:days>0 ? days+(days===1 ? ' day' : ' days') : 'expired',tone:days<=0 ? 'fail' : days<=7 ? 'review' : ''};
+}
+function renderKnownFailing(ediSnapshot) {
+  const section = document.querySelector('#known');
+  const known = ediSnapshot?.known_failing;
+  section.hidden = !known;
+  if (!known) return;
+  section.innerHTML = '<article class="card" data-group="verification"><h3>Known failing tests</h3>'+
+    '<p>Failures that edi’s CI knows and accepts until a date. Any other failing test stops it.</p>'+
+    '<table><thead><tr><th scope="col">Project</th><th scope="col">Listed</th><th scope="col">New, 7 days</th>'+
+    '<th scope="col">Gone, 7 days</th><th scope="col">First expires</th></tr></thead><tbody>'+
+    projects.filter(project=>known[project]).map(project=>{
+      const {count,came,went,next_expiry} = known[project];
+      const {text,tone} = expiry(next_expiry,data.demo ? new Date(ediSnapshot.date) : new Date());
+      const day = next_expiry ? shortDate(next_expiry).replace(/ \d+$/,'')+' · ' : '';
+      return '<tr><th scope="row">'+project+'</th><td>'+shown(count)+'</td><td'+(came>0 ? ' class="review"' : '')+'>'+shown(came)+
+        '</td><td'+(went>0 ? ' class="pass"' : '')+'>'+shown(went)+'</td><td'+(tone ? ' class="'+tone+'"' : '')+'>'+escapeHtml(day+text)+'</td></tr>';
+    }).join('')+'</tbody></table></article>';
 }
 function renderImprove(ediSnapshot) {
-  const previous = earlierRelease(choices,selectedRelease,ediSnapshot);
-  document.querySelector('#improve-scope').textContent = previous
-    ? 'Changes are against edi '+previous.tag+', the previous release in the picker, and the crysta SDK it pins.'
-    : 'There is no earlier release to compare with.';
+  const previous = earlierRelease(choices,selected,ediSnapshot ?? {});
+  document.querySelector('#improve-scope').innerHTML = (selected.branch ? measuredAt(ediSnapshot ?? {}) : '')+(previous
+    ? 'Changes are against edi '+escapeHtml(previous.tag)+', the '+(selected.branch ? 'last' : 'previous')+' release in the picker, and the crysta SDK it pins.'
+    : 'There is no earlier release to compare with.');
   document.querySelector('#improve').innerHTML = projects.map(project=>{
     const sample = snapshotFor(project,ediSnapshot);
     const earlier = previous ? snapshotFor(project,previous.sample) : {};
@@ -624,27 +665,27 @@ function renderSnapshot() {
   document.querySelector('main').after(tooltip);
   tooltipContent.length = 0;
   const cards = document.querySelector('#cards');
-  const version = selectedRelease?.tag ?? 'main';
-  const ediSnapshot = selectedRelease ? selectedRelease.sample : mainSnapshot;
+  const {tag:version,sample:ediSnapshot} = selected;
   snapshotTrigger.textContent = snapshotLabel(version,ediSnapshot);
   cards.setAttribute('aria-label','Metric cards for edi '+version+' and its pinned crysta SDK');
   cards.innerHTML = Object.entries(groups)
     .flatMap(([group,metrics])=>metrics.map(card=>renderCard(group,card,ediSnapshot))).join('');
+  renderKnownFailing(ediSnapshot);
   renderImprove(ediSnapshot);
-  document.querySelector('#trends-link').textContent = selectedRelease ? 'Main-branch trends ↗' : 'Trends and components ↗';
+  document.querySelector('#trends-link').textContent = selected.branch ? 'Trends and components ↗' : 'Trends of dev and main ↗';
   bindTooltipTriggers();
 }
-const options = choices.map(release=>{
+const options = choices.map(choice=>{
   const option = document.createElement('button');
   option.type = 'button';
   option.className = 'snapshot-option';
   option.setAttribute('role','option');
-  option.setAttribute('aria-selected',String(release===selectedRelease));
+  option.setAttribute('aria-selected',String(choice===selected));
   option.tabIndex = -1;
-  option.textContent = snapshotLabel(release?.tag ?? 'main',release ? release.sample : mainSnapshot);
+  option.textContent = snapshotLabel(choice.tag,choice.sample);
   option.addEventListener('click',()=>{
-    selectedRelease = release;
-    for (const [index,item] of options.entries()) item.setAttribute('aria-selected',String(choices[index]===release));
+    selected = choice;
+    for (const [index,item] of options.entries()) item.setAttribute('aria-selected',String(choices[index]===choice));
     closeMenu();
     snapshotTrigger.focus();
     renderSnapshot();
@@ -660,7 +701,7 @@ function closeMenu() {
 function openMenu() {
   snapshotMenu.hidden = false;
   snapshotTrigger.setAttribute('aria-expanded','true');
-  options[choices.indexOf(selectedRelease)].focus();
+  options[choices.indexOf(selected)].focus();
 }
 snapshotTrigger.addEventListener('click',()=>{
   if (snapshotMenu.hidden) openMenu();
