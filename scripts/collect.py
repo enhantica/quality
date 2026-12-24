@@ -479,6 +479,9 @@ def collect(repo, root, bca, docs, from_github, historical=False):
     if from_github:
         sample["checks"], sample["ci_url"] = test_results(repo, sha)
         sample.update(coverage_results(repo, sha))
+        report = sample.get("coverage", {})
+        if "files" in report:
+            report["files"] = checked_files(repository_names(report["files"], tracked), report["covered"], report["total"])
     if not historical or (root / "pyproject.toml").is_file():
         manifest = capture("git", "show", f"{sha}:pyproject.toml", cwd=root)
         sample["coverage_settings"] = coverage_targets(

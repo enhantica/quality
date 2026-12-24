@@ -138,6 +138,24 @@ class CollectTest(unittest.TestCase):
         self.assertNotIn("unavailable", release["sample"])
         self.assertEqual(release["sample"]["static"]["files"], 1)
 
+    def test_report_of_edi_itself_keeps_the_least_covered_files_by_their_path(self):
+        (self.tool.parent / "notes.txt").write_text("note: skipped (generated): core/src/table.cpp\n")
+        # Forty files, of which edi's own coverage run lists every one without the folder they share.
+        for n in range(40):
+            (self.root / f"core/src/f{n:02}.cpp").write_text("int f();\n")
+        subprocess.run(["git", "add", "."], cwd=self.root, check=True)
+        subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "--quiet", "-m", "More"],
+                       cwd=self.root, check=True)
+        names = ["core/src/a.cpp", *(f"core/src/f{n:02}.cpp" for n in range(40))]
+        records = [*(source_file(name, []) for name in names), source_file("lib/edi/a.py", [])]
+        (self.tool.parent / "records.json").write_text(json.dumps(records))
+        files = [{"name": f"f{n:02}.cpp", "covered": n, "total": 50} for n in range(40)]
+        report = {"coverage": {"covered": 780, "total": 2000, "files": files}}
+        with mock.patch.object(collect, "test_results", return_value=({}, None)), \
+                mock.patch.object(collect, "coverage_results", return_value=report):
+            sample = collect.collect("edi", self.root, str(self.tool), docs=False, from_github=True)
+        self.assertEqual([file["name"] for file in sample["coverage"]["files"]], [f"core/src/f{n:02}.cpp" for n in range(30)])
+
     def test_other_missing_file_is_refused(self):
         with self.assertRaisesRegex(ValueError, "did not report 1 tracked"):
             self.collect("")
