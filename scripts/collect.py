@@ -3,7 +3,6 @@
 import argparse
 import ast
 import base64
-from collections import Counter
 from datetime import datetime, timezone
 import json
 import math
@@ -44,6 +43,16 @@ CHECKS = {
     "Sanitizer tests": re.compile(r"addresssanitizer|threadsanitizer|asan|ubsan|sanitized", re.I),
     "Docs build": re.compile(r"docs.build|mkdocs", re.I),
 }
+# Per-function references from the README. A function above one of them is counted for its component.
+COMPLEXITY_REFERENCE = 10
+LENGTH_REFERENCE = 50
+# Line coverage of a file falls in one of three bands: below 50 %, 50 % to below 80 %, 80 % and above.
+COVERAGE_BANDS = (50, 80)
+# A receipt lists every file. A snapshot keeps only the files with the most uncovered lines,
+# because each main sample is stored and both pages embed the whole history.
+KEPT_COVERAGE_FILES = 30
+# What reading a damaged report can raise. One such report is left out, and everything else is still published.
+UNREADABLE = (AttributeError, KeyError, OSError, TypeError, ValueError)
 
 
 def capture(*command, cwd=None):
@@ -66,8 +75,12 @@ def walk(space):
         yield from walk(child)
 
 
+def nearest_rank_p90(values):
+    return sorted(values)[math.ceil(0.9 * len(values)) - 1] if values else None
+
+
 def summarize(records, scope, include_locations):
-    components = Counter()
+    components = {}
     hotspots = []
     file_scores = []
     function_count = logical_lines = documentation_lines = 0
@@ -83,7 +96,12 @@ def summarize(records, scope, include_locations):
         component = next(label for path, label in scope.items() if name.startswith(path + "/"))
         metrics = file["metrics"]
         physical = metrics["loc"]["ploc"]
-        components[component] += physical
+        part = components.setdefault(component, {
+            "name": component, "lines": 0, "files": 0, "functions": 0, "over_complexity": 0, "over_length": 0, "p90": [],
+        })
+        part["lines"] += physical
+        part["files"] += 1
+        part["functions"] += metrics["nom"]["functions"]
         logical_lines += metrics["loc"]["lloc"]
         documentation_lines += metrics["loc"]["dloc"]
         function_count += metrics["nom"]["functions"]
@@ -101,6 +119,9 @@ def summarize(records, scope, include_locations):
             # BCA's exit sum includes nested callable spaces. Those have their own rows.
             nested_exits = sum(space["metrics"]["nexits"]["sum"] for space in child["spaces"])
             distributions["p90_exits"].append(function["nexits"]["sum"] - nested_exits)
+            part["p90"].append(complexity)
+            part["over_complexity"] += complexity > COMPLEXITY_REFERENCE
+            part["over_length"] += function["loc"]["ploc"] > LENGTH_REFERENCE
             row = {"score": complexity, "component": component}
             if include_locations:
                 row.update(name=child["name"], path=name, line=child["start_line"])
@@ -110,13 +131,13 @@ def summarize(records, scope, include_locations):
     hotspots.sort(key=lambda row: (-row["score"], row.get("path", ""), row.get("line", 0)))
     return {
         "mi": statistics.median(file_scores) if file_scores else None,
-        **{name: sorted(values)[math.ceil(0.9 * len(values)) - 1] if values else None
-           for name, values in distributions.items()},
+        **{name: nearest_rank_p90(values) for name, values in distributions.items()},
         "files": len(records),
         "functions": function_count,
         "logical": logical_lines,
         "documentation_lines": documentation_lines,
-        "components": [{"name": name, "lines": value} for name, value in components.most_common()],
+        "components": [{**part, "p90": nearest_rank_p90(part["p90"])}
+                       for part in sorted(components.values(), key=lambda part: -part["lines"])],
         "hotspots": hotspots[:6],
     }
 
@@ -182,9 +203,13 @@ def python_docs(root, files):
 
 
 def workflow_run(repo, sha, workflow, event):
-    rows = json.loads(capture("gh", "run", "list", "--repo", f"enhantica/{repo}", "--branch", "main",
-                              "--workflow", workflow, "--commit", sha, "--event", event,
-                              "--status", "completed", "--limit", "1", "--json", "databaseId,conclusion,url"))
+    try:
+        rows = json.loads(capture("gh", "run", "list", "--repo", f"enhantica/{repo}", "--branch", "main",
+                                  "--workflow", workflow, "--commit", sha, "--event", event,
+                                  "--status", "completed", "--limit", "1", "--json", "databaseId,conclusion,url"))
+    except subprocess.CalledProcessError:
+        print(f"{repo}: the runs of {workflow} at {sha[:12]} could not be read")
+        return None
     return rows[0] if rows else None
 
 
@@ -226,14 +251,55 @@ def test_results(repo, sha):
     return result, run["url"]
 
 
+def coverage_rows(table, columns):
+    # A file row has the columns of the TOTAL row. Splitting from the right keeps a name with spaces whole.
+    # A file without executable lines has no coverage to show and is left out.
+    rows = []
+    for row in table:
+        fields = row.rsplit(None, columns - 1)
+        if (len(fields) == columns and fields[0] != "TOTAL" and all(fields[n].isdigit() for n in (1, 2, 4, 5, 7, 8))
+                and int(fields[7])):
+            rows.append({"name": fields[0], "covered": int(fields[7]) - int(fields[8]), "total": int(fields[7])})
+    return rows
+
+
+def coverage_distribution(files):
+    bands = [{"files": 0, "lines": 0} for _ in range(len(COVERAGE_BANDS) + 1)]
+    for file in files:
+        band = bands[sum(100 * file["covered"] >= bound * file["total"] for bound in COVERAGE_BANDS)]
+        band["files"] += 1
+        band["lines"] += file["total"]
+    return bands
+
+
+def repository_names(files, tracked):
+    # llvm-cov leaves out the folder that all listed files share. Put it back, so a row names a file of the repository.
+    if not files:
+        return files
+    first = files[0]["name"]
+    for path in sorted(tracked, key=len):
+        folder = path.removesuffix(first)
+        if folder + first == path and (not folder or folder.endswith("/")) and all(
+                folder + file["name"] in tracked for file in files):
+            return [{**file, "name": folder + file["name"]} for file in files]
+    return files
+
+
 def parse_coverage(repo, directory):
     results = {}
     for report in directory.rglob("coverage-report.txt"):
-        for row in report.read_text().splitlines():
+        table = report.read_text().splitlines()
+        for row in table:
             fields = row.split()
             if len(fields) >= 10 and fields[0] == "TOTAL" and fields[7].isdigit() and fields[8].isdigit():
                 total, missed = int(fields[7]), int(fields[8])
                 results["coverage"] = {"covered": total-missed, "total": total}
+                files = coverage_rows(table, len(fields))
+                # The totals stand on their own. File rows that do not add up to them are left out.
+                if (sum(file["covered"] for file in files), sum(file["total"] for file in files)) == (total-missed, total):
+                    # crysta is private: its file names stop here and only the spread over three bands goes on.
+                    detail = {"distribution": coverage_distribution(files)} if repo == "crysta" else {"files": files}
+                    results["coverage"].update(detail)
     if repo == "crysta":
         for report in directory.rglob("python-surface-coverage.json"):
             data = json.loads(report.read_text())
@@ -304,13 +370,16 @@ def coverage_results(repo, sha):
                            for step in job["steps"]) for prefix in required)
                    for job in jobs):
             return receipt
-    with TemporaryDirectory() as temporary:
-        artifacts = json.loads(capture("gh", "api",
-                                       f"repos/enhantica/{repo}/actions/runs/{run['databaseId']}/artifacts"))
-        if any(a["name"] == "unit-coverage" and not a["expired"] for a in artifacts["artifacts"]):
-            capture("gh", "run", "download", str(run["databaseId"]), "--repo", f"enhantica/{repo}",
-                    "--name", "unit-coverage", "--dir", temporary)
-            receipt.update(parse_coverage(repo, Path(temporary)))
+    try:
+        with TemporaryDirectory() as temporary:
+            artifacts = json.loads(capture("gh", "api",
+                                           f"repos/enhantica/{repo}/actions/runs/{run['databaseId']}/artifacts"))
+            if any(a["name"] == "unit-coverage" and not a["expired"] for a in artifacts["artifacts"]):
+                capture("gh", "run", "download", str(run["databaseId"]), "--repo", f"enhantica/{repo}",
+                        "--name", "unit-coverage", "--dir", temporary)
+                receipt.update(parse_coverage(repo, Path(temporary)))
+    except (subprocess.CalledProcessError, *UNREADABLE) as error:
+        print(f"{repo}: the coverage of run {run['databaseId']} could not be read ({type(error).__name__})")
     return receipt
 
 
@@ -327,6 +396,17 @@ def edi_crysta_pin(sha, root):
     if manifest.returncode:
         return None
     return crysta_pin(manifest.stdout)
+
+
+def checked_files(files, covered, total):
+    if type(files) is not list or not all(type(file) is dict for file in files):
+        raise ValueError("Invalid coverage by file in the edi measurement receipt")
+    rows = [{key: file.get(key) for key in ("name", "covered", "total")} for file in files]
+    sound = all(type(row["name"]) is str and row["name"] and type(row["covered"]) is int and type(row["total"]) is int
+                and 0 <= row["covered"] <= row["total"] for row in rows)
+    if not sound or (sum(row["covered"] for row in rows), sum(row["total"] for row in rows)) != (covered, total):
+        raise ValueError("Invalid coverage by file in the edi measurement receipt")
+    return sorted(rows, key=lambda row: (row["covered"] - row["total"], row["name"]))[:KEPT_COVERAGE_FILES]
 
 
 def merge_edi_measurements(sample, receipt):
@@ -346,6 +426,8 @@ def merge_edi_measurements(sample, receipt):
         if type(total) is not int or type(covered) is not int or not 0 <= covered <= total or total == 0:
             raise ValueError("Invalid coverage counts in the edi measurement receipt")
         reports[key] = {"covered": covered, "total": total}
+        if "files" in receipt[key]:
+            reports[key]["files"] = checked_files(receipt[key]["files"], covered, total)
         if "failed_tests" in receipt[key]:
             failures = receipt[key]["failed_tests"]
             if type(failures) is not int or failures <= 0:
@@ -406,6 +488,9 @@ def collect(repo, root, bca, docs, from_github, historical=False):
     if from_github:
         sample["checks"], sample["ci_url"] = test_results(repo, sha)
         sample.update(coverage_results(repo, sha))
+        report = sample.get("coverage", {})
+        if "files" in report:
+            report["files"] = checked_files(repository_names(report["files"], tracked), report["covered"], report["total"])
     if not historical or (root / "pyproject.toml").is_file():
         manifest = capture("git", "show", f"{sha}:pyproject.toml", cwd=root)
         sample["coverage_settings"] = coverage_targets(
@@ -436,6 +521,17 @@ def exact_evidence(sample, previous):
                 sample[key] = previous[key]
 
 
+def checked_distribution(bands, total):
+    if type(bands) is not list or len(bands) != len(COVERAGE_BANDS) + 1 or not all(type(band) is dict for band in bands):
+        raise ValueError("Invalid crysta coverage distribution")
+    # Only the two counts of each band are copied, so nothing else in a receipt can reach the public snapshot.
+    rows = [{key: band.get(key) for key in ("files", "lines")} for band in bands]
+    sound = all(type(row["files"]) is int and type(row["lines"]) is int and 0 <= row["files"] <= row["lines"] for row in rows)
+    if not sound or sum(row["lines"] for row in rows) != total:
+        raise ValueError("Invalid crysta coverage distribution")
+    return rows
+
+
 def merge_crysta_measurements(sample, receipt):
     if receipt["repo"] != "crysta" or receipt["sha"] != sample["sha"]:
         raise ValueError("The coverage receipt does not match the selected crysta pin")
@@ -453,6 +549,8 @@ def merge_crysta_measurements(sample, receipt):
         if type(total) is not int or type(covered) is not int or not 0 <= covered <= total or total == 0:
             raise ValueError("Invalid crysta coverage counts")
         reports[key] = {"covered": covered, "total": total}
+        if "distribution" in receipt[key]:
+            reports[key]["distribution"] = checked_distribution(receipt[key]["distribution"], total)
         if setting := sample.get("coverage_settings", {}).get(key):
             reports[key]["target"] = setting["target"]
     checks = receipt["checks"]
@@ -475,6 +573,29 @@ def merge_crysta_measurements(sample, receipt):
     if reports:
         sample["coverage_url"] = url
         sample["coverage_sources"] = sample.get("coverage_sources", {}) | {key: url for key in reports}
+
+
+def read_receipts(paths, by_run=False):
+    receipts = []
+    for path in paths:
+        try:
+            receipt = json.loads(path.read_text())
+            if type(receipt["run_id"]) is not int or type(receipt["sha"]) is not str:
+                raise ValueError("A receipt without its run or commit")
+            if by_run and path.parent.name != str(receipt["run_id"]):
+                raise ValueError("edi receipt run ID differs from the producing run")
+            receipts.append(receipt)
+        except UNREADABLE as error:
+            print(f"A measurement receipt could not be read and is left out ({type(error).__name__})")
+    return receipts
+
+
+def merge_receipt(merge, sample, receipt):
+    # Both merge functions check the whole receipt before they change the sample.
+    try:
+        merge(sample, receipt)
+    except UNREADABLE as error:
+        print(f"The receipt of run {receipt['run_id']} is not valid and is left out ({type(error).__name__})")
 
 
 def crysta_analyzers_measured(sample):
@@ -525,7 +646,7 @@ def collect_releases(catalogue, archived, known, bca, docs, from_github):
     releases = {release["id"]: release for release in archived}
     catalogue = {row["id"]: row for row in [*archived, *catalogue]}
     commits = set(known) | {row["sha"] for row in catalogue.values()}
-    missing = {sha for sha in commits if "crysta_pin" not in known.get(sha, {})}
+    missing = {sha for sha in commits if "crysta_pin" not in known.get(sha, {}) or known[sha].get("unavailable")}
     if missing:
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -549,6 +670,33 @@ def collect_releases(catalogue, archived, known, bca, docs, from_github):
     return sorted(releases.values(), key=lambda row: (row["published_at"], row["id"]))
 
 
+def lacks_counts(sample):
+    components = sample.get("static", {}).get("components", [])
+    return bool(components) and any("over_complexity" not in part for part in components)
+
+
+def add_component_counts(repo, samples, bca, local_source=None):
+    """Measure the source again for snapshots stored before the counts of each component were collected."""
+    old = {}
+    for sample in samples:
+        if lacks_counts(sample):
+            old.setdefault(sample["sha"], []).append(sample)
+    if not old:
+        return
+    with TemporaryDirectory() as temporary:
+        root = Path(temporary)
+        try:
+            fetch_commits(repo, set(old), root, local_source)
+        except RuntimeError:
+            print(f"{repo}: the stored commits could not be fetched, their counts stay out until the next refresh")
+            return
+        for sha in sorted(old):
+            fresh = collect_historical(repo, sha, root, bca, docs=False, from_github=False)
+            if not fresh.get("unavailable"):
+                for sample in old[sha]:
+                    sample.update(static=fresh["static"], python_static=fresh["python_static"])
+
+
 def collect_edi(root, previous, catalogue, edi_measurements, bca, docs, from_github):
     sample = collect("edi", root, bca, docs, from_github)
     history = previous.get("samples", [])
@@ -564,13 +712,14 @@ def collect_edi(root, previous, catalogue, edi_measurements, bca, docs, from_git
         if row["sha"] != sample["sha"] or datetime.fromisoformat(row["date"]).astimezone(zone).date() != day
     ]
     releases = collect_releases(catalogue, archived, known, bca, docs, from_github)
+    add_component_counts("edi", [release["sample"] for release in releases], bca)
     samples = [{**row, "crysta_pin": known[row["sha"]]["crysta_pin"]} for row in (history + [sample])[-90:]]
     receipts_by_sha = {}
     for receipt in edi_measurements:
         receipts_by_sha.setdefault(receipt["sha"], []).append(receipt)
     for row in [*samples, *(release["sample"] for release in releases)]:
         for receipt in receipts_by_sha.get(row["sha"], []):
-            merge_edi_measurements(row, receipt)
+            merge_receipt(merge_edi_measurements, row, receipt)
     return {
         "branch": "main",
         "samples": samples,
@@ -591,6 +740,8 @@ def collect_crysta_pins(edi, previous, local_source, bca, docs, from_github, rec
             fetch_commits("crysta", missing, root, local_source)
             for sha in sorted(missing):
                 known[sha] = collect_historical("crysta", sha, root, bca, docs, from_github)
+    compared = {row["crysta_pin"] for row in releases if row.get("crysta_pin")}
+    add_component_counts("crysta", [known[sha] for sha in sorted(compared)], bca, local_source)
     latest_pin = edi["samples"][-1].get("crysta_pin")
     if from_github and latest_pin in known and latest_pin not in missing:
         previous_sample = known[latest_pin]
@@ -606,7 +757,7 @@ def collect_crysta_pins(edi, previous, local_source, bca, docs, from_github, rec
         known[latest_pin] = previous_sample | update
     for receipt in receipts:
         if receipt["sha"] in pins:
-            merge_crysta_measurements(known[receipt["sha"]], receipt)
+            merge_receipt(merge_crysta_measurements, known[receipt["sha"]], receipt)
     requested = set(previous.get("pending_measurements", [])) | (pins - previous.get("pins", {}).keys())
     requested.add(latest_pin)
     if releases:
@@ -640,16 +791,9 @@ def main():
     if args.edi_measurements:
         paths = ([args.edi_measurements] if args.edi_measurements.is_file()
                  else args.edi_measurements.glob("*/edi.json"))
-        for path in paths:
-            receipt = json.loads(path.read_text())
-            if path != args.edi_measurements and path.parent.name != str(receipt["run_id"]):
-                raise ValueError("edi receipt run ID differs from the producing run")
-            edi_measurements.append(receipt)
-        edi_measurements.sort(key=lambda receipt: receipt["run_id"])
+        edi_measurements = sorted(read_receipts(paths, args.edi_measurements.is_dir()), key=lambda receipt: receipt["run_id"])
     catalogue = json.loads(args.release_catalogue.read_text()) if args.release_catalogue else {}
-    receipts = [
-        json.loads(path.read_text()) for path in sorted(args.crysta_measurements.glob("*/crysta.json"))
-    ] if args.crysta_measurements else []
+    receipts = read_receipts(sorted(args.crysta_measurements.glob("*/crysta.json"))) if args.crysta_measurements else []
     previous = prev.get("projects", {}) if prev.get("schema") == 1 else {}
     edi = collect_edi(
         args.edi.resolve(), previous.get("edi", {}), catalogue.get("edi", []),

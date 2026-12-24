@@ -66,6 +66,8 @@ def measure(phase, root):
         junit = scratch / "pytest.xml"
         if phase == "python":
             env["PYTEST_ADDOPTS"] = f"--junitxml={junit}"
+            # edi's CI runs this suite from its own checkout, and some tests read edi's files from there.
+            env["GITHUB_WORKSPACE"] = str(root.parent / "edi")
             (root / "build" / "python-surface-coverage.json").unlink(missing_ok=True)
         elif phase == "coverage":
             (root / "build" / "coverage-unit" / "coverage-report.txt").unlink(missing_ok=True)
@@ -105,7 +107,7 @@ def assemble(parts, pin):
     for phase in ("coverage", "python"):
         part = parts / f"{phase}.json"
         if part.is_file() and (report := json.loads(part.read_text())):
-            receipt[phase] = {key: report[key] for key in ("covered", "total")}
+            receipt[phase] = {key: report[key] for key in ("covered", "total", "distribution") if key in report}
     if not any(receipt.get(key) for key in ("checks", "coverage", "python")):
         raise RuntimeError("The workflow could not prove any measurements")
     for name, status in checks.items():

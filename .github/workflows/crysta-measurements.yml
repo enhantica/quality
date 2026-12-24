@@ -38,6 +38,7 @@ jobs:
           path: history
           persist-credentials: false
       - name: Verify the pin belongs to an edi snapshot
+        id: edi
         run: |
           python3 - <<'PY'
           import json
@@ -47,11 +48,20 @@ jobs:
           pin = os.environ["CRYSTA_PIN"]
           edi = json.loads(Path("history/snapshots.json").read_text())["projects"]["edi"]
           snapshots = [*edi["samples"], *(row["sample"] for row in edi["releases"])]
-          if not re.fullmatch("[0-9a-f]{40}", pin) or not any(
-              row.get("crysta_pin") == pin for row in snapshots
-          ):
+          users = [row for row in snapshots if row.get("crysta_pin") == pin]
+          if not re.fullmatch("[0-9a-f]{40}", pin) or not users:
               raise SystemExit("The requested commit is missing from edi's recorded SDK pins")
+          newest = max(users, key=lambda row: row.get("date", ""))["sha"]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"sha={newest}", file=output)
           PY
+      # The SDK's Python tests also check the edi commit that uses it.
+      - uses: actions/checkout@v5
+        with:
+          repository: enhantica/edi
+          ref: ${{ steps.edi.outputs.sha }}
+          path: inputs/edi
+          persist-credentials: false
       - name: Authorize the private checkout
         id: source-token
         uses: actions/create-github-app-token@v2

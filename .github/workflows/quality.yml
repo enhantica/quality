@@ -125,12 +125,13 @@ jobs:
         run: |
           set -euo pipefail
           run_ids="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow edi-measurements.yml --branch main --limit 15 --json databaseId,conclusion --jq '.[] | select(.conclusion != "cancelled" and .conclusion != "skipped") | .databaseId')"
+          # GitHub can answer with a server error for the same run for days. Such a run is left out.
           for run_id in $run_ids; do
-            artifact_id="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" --jq '[.artifacts[] | select(.name == "edi-measurements" and .expired == false)] | .[0].id // empty')"
+            artifact_id="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" --jq '[.artifacts[] | select(.name == "edi-measurements" and .expired == false)] | .[0].id // empty')" || continue
             if [[ -n "$artifact_id" ]]; then
-              job_id="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs" --jq '[.jobs[] | select(.name == "measure" and .conclusion == "success")] | .[0].id // empty')"
+              job_id="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs" --jq '[.jobs[] | select(.name == "measure" and .conclusion == "success")] | .[0].id // empty')" || continue
               if [[ -n "$job_id" ]]; then
-                gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name edi-measurements --dir "history/edi/$run_id"
+                gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name edi-measurements --dir "history/edi/$run_id" || continue
               fi
             fi
           done

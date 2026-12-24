@@ -1,0 +1,30 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Run the tests
+        run: python3 -m unittest discover -s tests
+      - name: Render both pages from the demo data
+        run: |
+          python3 scripts/render.py --summary "$GITHUB_STEP_SUMMARY"
+          python3 scripts/render.py --trends --output dist/trends.html
+      - name: Print the direction between the demo releases
+        run: python3 scripts/direction.py

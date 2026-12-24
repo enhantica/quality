@@ -4,8 +4,10 @@ import argparse
 import json
 from pathlib import Path
 import re
+import shutil
+import subprocess
 
-from collect import capture, crysta_analyzers_measured
+from collect import capture, UNREADABLE, crysta_analyzers_measured
 
 WORKFLOW = "crysta-measurements.yml"
 
@@ -32,6 +34,21 @@ def measure_job_succeeded(repo, run):
     return any(job["name"] == "measure" and job["conclusion"] == "success" for job in jobs["jobs"])
 
 
+def download_receipt(repo, run, pin, target):
+    run_id = run["databaseId"]
+    name = f"crysta-measurements-{pin}"
+    artifacts = json.loads(capture("gh", "api", f"repos/{repo}/actions/runs/{run_id}/artifacts"))
+    if not any(item["name"] == name and not item["expired"] for item in artifacts["artifacts"]) or (
+        not measure_job_succeeded(repo, run)
+    ):
+        return False
+    capture("gh", "run", "download", str(run_id), "--repo", repo, "--name", name, "--dir", str(target))
+    receipt = json.loads((target / "crysta.json").read_text())
+    if receipt["sha"] != pin or receipt["run_id"] != run_id:
+        raise ValueError("SDK receipt identity differs from its producing run")
+    return True
+
+
 def download(repo, snapshots, directory):
     # Select the newest available receipt for each exact pin. Archived receipts
     # continue to work after their original Actions artifacts have expired.
@@ -44,17 +61,14 @@ def download(repo, snapshots, directory):
         if run_id <= snapshots[pin].get("measurement_run", 0):
             received.add(pin)
             continue
-        name = f"crysta-measurements-{pin}"
-        artifacts = json.loads(capture("gh", "api", f"repos/{repo}/actions/runs/{run_id}/artifacts"))
-        if any(item["name"] == name and not item["expired"] for item in artifacts["artifacts"]) and (
-            measure_job_succeeded(repo, run)
-        ):
-            target = directory / pin
-            capture("gh", "run", "download", str(run_id), "--repo", repo, "--name", name, "--dir", str(target))
-            receipt = json.loads((target / "crysta.json").read_text())
-            if receipt["sha"] != pin or receipt["run_id"] != run_id:
-                raise ValueError("SDK receipt identity differs from its producing run")
-            received.add(pin)
+        target = directory / pin
+        try:
+            if download_receipt(repo, run, pin, target):
+                received.add(pin)
+        except (subprocess.CalledProcessError, *UNREADABLE) as error:
+            # The next older receipt of the same pin is tried, and every other pin is still read.
+            shutil.rmtree(target, ignore_errors=True)
+            print(f"The receipt of run {run_id} could not be read ({type(error).__name__})")
 
 
 def queue(repo, pending, snapshots):

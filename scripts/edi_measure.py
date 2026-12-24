@@ -7,7 +7,7 @@ import re
 import subprocess
 from tempfile import TemporaryDirectory
 import xml.etree.ElementTree as ET
-from collect import capture, coverage_targets, parse_coverage
+from collect import capture, coverage_targets, parse_coverage, repository_names
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -141,6 +141,9 @@ def measure(edi, crysta, scratch):
     print(f"C++ coverage: {'measured' if cpp_report else 'unavailable'} (exit {cpp_status})")
     reports = {}
     if cpp_report:
+        if "files" in cpp_report:
+            tracked = set(capture("git", "ls-files", "-z", "--", "core", cwd=edi).split("\0"))
+            cpp_report["files"] = repository_names(cpp_report["files"], tracked)
         reports["coverage"] = cpp_report
     if not cpp_only:
         junit = scratch / "pytest.xml"
