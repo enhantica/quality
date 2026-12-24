@@ -51,6 +51,8 @@ COVERAGE_BANDS = (50, 80)
 # A receipt lists every file. A snapshot keeps only the files with the most uncovered lines,
 # because each main sample is stored and both pages embed the whole history.
 KEPT_COVERAGE_FILES = 30
+# What reading a damaged report can raise. One such report is left out, and everything else is still published.
+UNREADABLE = (AttributeError, KeyError, OSError, TypeError, ValueError)
 
 
 def capture(*command, cwd=None):
@@ -201,9 +203,13 @@ def python_docs(root, files):
 
 
 def workflow_run(repo, sha, workflow, event):
-    rows = json.loads(capture("gh", "run", "list", "--repo", f"enhantica/{repo}", "--branch", "main",
-                              "--workflow", workflow, "--commit", sha, "--event", event,
-                              "--status", "completed", "--limit", "1", "--json", "databaseId,conclusion,url"))
+    try:
+        rows = json.loads(capture("gh", "run", "list", "--repo", f"enhantica/{repo}", "--branch", "main",
+                                  "--workflow", workflow, "--commit", sha, "--event", event,
+                                  "--status", "completed", "--limit", "1", "--json", "databaseId,conclusion,url"))
+    except subprocess.CalledProcessError:
+        print(f"{repo}: the runs of {workflow} at {sha[:12]} could not be read")
+        return None
     return rows[0] if rows else None
 
 
@@ -364,13 +370,16 @@ def coverage_results(repo, sha):
                            for step in job["steps"]) for prefix in required)
                    for job in jobs):
             return receipt
-    with TemporaryDirectory() as temporary:
-        artifacts = json.loads(capture("gh", "api",
-                                       f"repos/enhantica/{repo}/actions/runs/{run['databaseId']}/artifacts"))
-        if any(a["name"] == "unit-coverage" and not a["expired"] for a in artifacts["artifacts"]):
-            capture("gh", "run", "download", str(run["databaseId"]), "--repo", f"enhantica/{repo}",
-                    "--name", "unit-coverage", "--dir", temporary)
-            receipt.update(parse_coverage(repo, Path(temporary)))
+    try:
+        with TemporaryDirectory() as temporary:
+            artifacts = json.loads(capture("gh", "api",
+                                           f"repos/enhantica/{repo}/actions/runs/{run['databaseId']}/artifacts"))
+            if any(a["name"] == "unit-coverage" and not a["expired"] for a in artifacts["artifacts"]):
+                capture("gh", "run", "download", str(run["databaseId"]), "--repo", f"enhantica/{repo}",
+                        "--name", "unit-coverage", "--dir", temporary)
+                receipt.update(parse_coverage(repo, Path(temporary)))
+    except (subprocess.CalledProcessError, *UNREADABLE) as error:
+        print(f"{repo}: the coverage of run {run['databaseId']} could not be read ({type(error).__name__})")
     return receipt
 
 
@@ -566,6 +575,29 @@ def merge_crysta_measurements(sample, receipt):
         sample["coverage_sources"] = sample.get("coverage_sources", {}) | {key: url for key in reports}
 
 
+def read_receipts(paths, by_run=False):
+    receipts = []
+    for path in paths:
+        try:
+            receipt = json.loads(path.read_text())
+            if type(receipt["run_id"]) is not int or type(receipt["sha"]) is not str:
+                raise ValueError("A receipt without its run or commit")
+            if by_run and path.parent.name != str(receipt["run_id"]):
+                raise ValueError("edi receipt run ID differs from the producing run")
+            receipts.append(receipt)
+        except UNREADABLE as error:
+            print(f"A measurement receipt could not be read and is left out ({type(error).__name__})")
+    return receipts
+
+
+def merge_receipt(merge, sample, receipt):
+    # Both merge functions check the whole receipt before they change the sample.
+    try:
+        merge(sample, receipt)
+    except UNREADABLE as error:
+        print(f"The receipt of run {receipt['run_id']} is not valid and is left out ({type(error).__name__})")
+
+
 def crysta_analyzers_measured(sample):
     return all(
         sample.get("checks", {}).get(name) in {"Passed", "Failed"} for name in ("Clang static analysis", "Ruff")
@@ -653,7 +685,11 @@ def add_component_counts(repo, samples, bca, local_source=None):
         return
     with TemporaryDirectory() as temporary:
         root = Path(temporary)
-        fetch_commits(repo, set(old), root, local_source)
+        try:
+            fetch_commits(repo, set(old), root, local_source)
+        except RuntimeError:
+            print(f"{repo}: the stored commits could not be fetched, their counts stay out until the next refresh")
+            return
         for sha in sorted(old):
             fresh = collect_historical(repo, sha, root, bca, docs=False, from_github=False)
             if not fresh.get("unavailable"):
@@ -683,7 +719,7 @@ def collect_edi(root, previous, catalogue, edi_measurements, bca, docs, from_git
         receipts_by_sha.setdefault(receipt["sha"], []).append(receipt)
     for row in [*samples, *(release["sample"] for release in releases)]:
         for receipt in receipts_by_sha.get(row["sha"], []):
-            merge_edi_measurements(row, receipt)
+            merge_receipt(merge_edi_measurements, row, receipt)
     return {
         "branch": "main",
         "samples": samples,
@@ -721,7 +757,7 @@ def collect_crysta_pins(edi, previous, local_source, bca, docs, from_github, rec
         known[latest_pin] = previous_sample | update
     for receipt in receipts:
         if receipt["sha"] in pins:
-            merge_crysta_measurements(known[receipt["sha"]], receipt)
+            merge_receipt(merge_crysta_measurements, known[receipt["sha"]], receipt)
     requested = set(previous.get("pending_measurements", [])) | (pins - previous.get("pins", {}).keys())
     requested.add(latest_pin)
     if releases:
@@ -755,16 +791,9 @@ def main():
     if args.edi_measurements:
         paths = ([args.edi_measurements] if args.edi_measurements.is_file()
                  else args.edi_measurements.glob("*/edi.json"))
-        for path in paths:
-            receipt = json.loads(path.read_text())
-            if path != args.edi_measurements and path.parent.name != str(receipt["run_id"]):
-                raise ValueError("edi receipt run ID differs from the producing run")
-            edi_measurements.append(receipt)
-        edi_measurements.sort(key=lambda receipt: receipt["run_id"])
+        edi_measurements = sorted(read_receipts(paths, args.edi_measurements.is_dir()), key=lambda receipt: receipt["run_id"])
     catalogue = json.loads(args.release_catalogue.read_text()) if args.release_catalogue else {}
-    receipts = [
-        json.loads(path.read_text()) for path in sorted(args.crysta_measurements.glob("*/crysta.json"))
-    ] if args.crysta_measurements else []
+    receipts = read_receipts(sorted(args.crysta_measurements.glob("*/crysta.json"))) if args.crysta_measurements else []
     previous = prev.get("projects", {}) if prev.get("schema") == 1 else {}
     edi = collect_edi(
         args.edi.resolve(), previous.get("edi", {}), catalogue.get("edi", []),
