@@ -52,10 +52,12 @@ def capture(*command, cwd=None):
 
 def run_analyzer(tool, *arguments, cwd, input_text=None):
     # The dashboard workflow is public. Analyzer diagnostics can quote private source.
+    # Callers may read the notes but must never print them.
     result = subprocess.run([tool, *arguments], cwd=cwd, input=input_text, text=True,
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+                            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, check=False)
     if result.returncode:
         raise RuntimeError(f"{Path(tool).name} failed with exit code {result.returncode}")
+    return result.stderr
 
 
 def walk(space):
@@ -371,9 +373,11 @@ def collect(repo, root, bca, docs, from_github, historical=False):
     with TemporaryDirectory() as temporary:
         report = Path(temporary) / "reports.json"
         roots = [path for path in scope if (root / path).is_dir()]
-        run_analyzer(bca, "metrics", *roots, "-O", "json", "--output", report, cwd=root)
+        notes = run_analyzer(bca, "metrics", *roots, "--report-skipped", "-O", "json", "--output", report, cwd=root)
         files = [record for record in json.loads(report.read_text()) if record["name"] in tracked]
-    missing = tracked - {record["name"] for record in files}
+    # BCA leaves generated files out on purpose. Any other file it misses is still an error.
+    generated = tracked & set(re.findall(r"^note: skipped \(generated\): (.+)$", notes, re.M))
+    missing = tracked - generated - {record["name"] for record in files}
     if missing:
         raise ValueError(f"{repo} BCA did not report {len(missing)} tracked production source files")
     python = sorted(p for p in tracked if p.endswith(".py"))
@@ -383,6 +387,7 @@ def collect(repo, root, bca, docs, from_github, historical=False):
         "static": summarize([record for record in files if record["name"] not in python], scope, repo == "edi"),
         "python_static": summarize([record for record in files if record["name"] in python], scope, repo == "edi"),
         "python_docs": python_docs(root, python),
+        "generated_files": len(generated),
     }
     if docs and (not historical or (root / HEADERS[repo]).is_dir()):
         sample["docs"] = doxygen_counts(root, HEADERS[repo])
