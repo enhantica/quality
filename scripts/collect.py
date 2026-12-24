@@ -3,7 +3,7 @@
 import argparse
 import ast
 import base64
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 import json
 import math
 import os
@@ -54,6 +54,9 @@ COVERAGE_BANDS = (50, 80)
 KEPT_COVERAGE_FILES = 30
 # edi's lists of the tests whose failure its CI knows and accepts until a date. Only their numbers are kept.
 KNOWN_FAILING = {"edi": "tools/ci/known-reds.toml", "crysta": "tools/ci/crysta-known-reds.toml"}
+# The lists were started on 21 and 22 December 2026 with tests that no run had judged before. These tests did not
+# break then, so the trend begins on the second day and only what comes after it counts as new.
+LISTS_STARTED = date(2026, 12, 22)
 EDI_SOURCE = "https://github.com/enhantica/edi.git"
 STOCKHOLM = ZoneInfo("Europe/Stockholm")
 # What reading a damaged report can raise. One such report is left out, and everything else is still published.
@@ -809,8 +812,12 @@ def fetch_dev(root, source):
     return capture("git", "rev-parse", "FETCH_HEAD", cwd=root).strip()
 
 
-def commit_before(root, sha, date):
-    return capture("git", "rev-list", "--first-parent", "--max-count=1", f"--before={date.isoformat()}", sha, cwd=root).strip()
+def commit_before(root, sha, moment):
+    return capture("git", "rev-list", "--first-parent", "--max-count=1", f"--before={moment.isoformat()}", sha, cwd=root).strip()
+
+
+def end_of(day):
+    return datetime.combine(day, time(23, 59, 59), STOCKHOLM)
 
 
 def next_dev_commit(samples, receipts, head, now):
@@ -843,16 +850,17 @@ def collect_dev(previous, receipts, source, bca, docs, from_github):
                 if not sample.get("unavailable"):
                     if samples and samples[-1].get("sha") == sha:
                         exact_evidence(sample, samples[-1])
-                    week_ago = commit_before(history, sha, now - timedelta(days=7))
+                    week_ago = commit_before(history, sha, max(now - timedelta(days=7), end_of(LISTS_STARTED)))
                     if counts := known_failing(history, sha, week_ago):
                         sample["known_failing"] = counts
                     if run_id:
                         sample["measurement_run"] = run_id
                     if not samples:
-                        # The lists are in Git, so their trend starts two weeks back.
-                        for date in (now - timedelta(days=days) for days in range(14, 0, -1)):
-                            if past := commit_before(history, sha, date):
-                                samples.append({"sha": past, "date": date.isoformat(), "known_failing": known_failing(history, past)})
+                        # The lists are in Git, so their trend starts up to two weeks back.
+                        for day in (day_of(sample) - timedelta(days=days) for days in range(14, 0, -1)):
+                            if day >= LISTS_STARTED and (past := commit_before(history, sha, end_of(day))):
+                                samples.append({"sha": past, "date": end_of(day).isoformat(),
+                                                "known_failing": known_failing(history, past)})
                     samples = [row for row in samples if day_of(row) != day_of(sample)] + [sample]
         except (RuntimeError, subprocess.CalledProcessError):
             print("edi: dev could not be read, its last sample stays")

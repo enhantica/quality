@@ -19,7 +19,7 @@ The crysta commit that dev pins is measured like that of a release. Only the new
 
 ### Known failing tests
 
-edi's CI accepts the failures listed in [known-reds.toml](https://github.com/enhantica/edi/blob/dev/tools/ci/known-reds.toml) and [crysta-known-reds.toml](https://github.com/enhantica/edi/blob/dev/tools/ci/crysta-known-reds.toml), each until a date. The page shows for each project the number of entries, how many came and went in seven days, and the first date on which one expires. That date is amber in the last seven days before it, and red after it. Only these numbers are stored, never the name of a test. The first collection also counts the two weeks before it.
+edi's CI accepts the failures listed in [known-reds.toml](https://github.com/enhantica/edi/blob/dev/tools/ci/known-reds.toml) and [crysta-known-reds.toml](https://github.com/enhantica/edi/blob/dev/tools/ci/crysta-known-reds.toml), each until a date. The page shows for each project the number of entries, how many came and went in seven days, and the first date on which one expires. That date is amber in the last seven days before it, and red after it. Only these numbers are stored, never the name of a test. The lists were started on 21 and 22 December 2026 with tests that no run had judged before. The trend therefore begins on 22 December, and nothing listed by the end of that day counts as new.
 
 ## Collection and publishing
 

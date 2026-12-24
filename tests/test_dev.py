@@ -31,6 +31,9 @@ class Dev(unittest.TestCase):
         self.addCleanup(output.__exit__, None, None, None)
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
+        started = mock.patch.object(collect, "LISTS_STARTED", (NOW - timedelta(days=60)).date())
+        started.start()
+        self.addCleanup(started.stop)
         self.root, self.tool = Path(temporary.name, "edi"), Path(temporary.name, "bca")
         self.root.mkdir()
         self.tool.write_text(FAKE_TOOL)
@@ -80,6 +83,19 @@ class Dev(unittest.TestCase):
         self.assertEqual(len(rows), 15)
         self.assertEqual((rows[0]["sha"], rows[0]["known_failing"]), (self.old, {"edi": {"count": 3, "next_expiry": "2027-01-15"}}))
         self.assertNotRegex(json.dumps(rows), "secret|private_name|tests/")
+
+    def test_start_of_the_lists_is_no_wave_of_new_failures(self):
+        self.git("reset", "--quiet", "--hard", self.old)
+        start = [f"known{n}" for n in range(100)]
+        for days, names in ((2, start), (1, [*start[1:], "broken"])):
+            self.write("tools/ci/known-reds.toml", listed(*names))
+            self.write("tools/ci/crysta-known-reds.toml", listed(*start))
+            self.commit(days)
+        with mock.patch.object(collect, "LISTS_STARTED", collect.day_of({"date": (NOW - timedelta(days=2)).isoformat()})):
+            rows = self.collect()
+        self.assertEqual([row["known_failing"]["edi"]["count"] for row in rows], [100, 100, 100], "the trend begins with the lists")
+        expected = {"count": 100, "next_expiry": "2027-01-15"}
+        self.assertEqual(rows[-1]["known_failing"], {"edi": expected | {"came": 1, "went": 1}, "crysta": expected | {"came": 0, "went": 0}})
 
     def test_unreadable_list_leaves_out_only_its_numbers(self):
         self.write("tools/ci/known-reds.toml", "[[test]\n")

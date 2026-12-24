@@ -528,7 +528,8 @@ function renderKnownFailing(ediSnapshot) {
   section.hidden = !known;
   if (!known) return;
   section.innerHTML = '<article class="card" data-group="verification"><h3>Known failing tests</h3>'+
-    '<p>Failures that edi’s CI knows and accepts until a date. Any other failing test stops it.</p>'+
+    '<p>Failures that edi’s CI knows and accepts until a date. Any other failing test stops it. '+
+    'The lists were started on 21 and 22 December 2026, and changes are counted from then.</p>'+
     '<table><thead><tr><th scope="col">Project</th><th scope="col">Listed</th><th scope="col">New, 7 days</th>'+
     '<th scope="col">Gone, 7 days</th><th scope="col">First expires</th></tr></thead><tbody>'+
     projects.filter(project=>known[project]).map(project=>{

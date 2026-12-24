@@ -10,6 +10,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class Expiry(unittest.TestCase):
+    def test_card_says_when_the_lists_were_started(self):
+        page = (ROOT / "src" / "card-layouts.html").read_text(encoding="utf-8")
+        card = re.search(r"^function renderKnownFailing\(.*?^}$", page, re.M | re.S)[0]
+        self.assertIn("The lists were started on 21 and 22 December 2026", card)
+
     @unittest.skipUnless(shutil.which("node"), "needs node")
     def test_days_until_the_first_expiry(self):
         page = (ROOT / "src" / "card-layouts.html").read_text(encoding="utf-8")
