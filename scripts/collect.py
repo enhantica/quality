@@ -266,6 +266,19 @@ def coverage_distribution(files):
     return bands
 
 
+def repository_names(files, tracked):
+    # llvm-cov leaves out the folder that all listed files share. Put it back, so a row names a file of the repository.
+    if not files:
+        return files
+    first = files[0]["name"]
+    for path in sorted(tracked, key=len):
+        folder = path.removesuffix(first)
+        if folder + first == path and (not folder or folder.endswith("/")) and all(
+                folder + file["name"] in tracked for file in files):
+            return [{**file, "name": folder + file["name"]} for file in files]
+    return files
+
+
 def parse_coverage(repo, directory):
     results = {}
     for report in directory.rglob("coverage-report.txt"):

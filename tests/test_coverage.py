@@ -62,6 +62,27 @@ class ParseCoverageTest(unittest.TestCase):
             self.assertEqual(self.parse(repo, FILES[1:]), {"coverage": {"covered": 145, "total": 200}})
 
 
+class RepositoryNamesTest(unittest.TestCase):
+    TRACKED = {"core/src/json.cpp", "core/src/json.hpp", "core/src/io/json.cpp", "core/include/edi/json.hpp",
+               "core/src/names.cpp"}
+
+    def names(self, *shown):
+        files = [{"name": name, "covered": 1, "total": 2} for name in shown]
+        return [file["name"] for file in collect.repository_names(files, self.TRACKED)]
+
+    def test_shared_folder_is_put_back(self):
+        # llvm-cov lists core/src/json.cpp as "json.cpp" when every listed file is in core/src.
+        self.assertEqual(self.names("json.cpp", "names.cpp"), ["core/src/json.cpp", "core/src/names.cpp"])
+        self.assertEqual(self.names("src/json.cpp", "include/edi/json.hpp"),
+                         ["core/src/json.cpp", "core/include/edi/json.hpp"])
+
+    def test_full_and_unknown_names_stay(self):
+        self.assertEqual(self.names("core/src/json.cpp"), ["core/src/json.cpp"])
+        self.assertEqual(self.names("json.cpp", "gone.cpp"), ["json.cpp", "gone.cpp"])
+        self.assertEqual(self.names("son.cpp"), ["son.cpp"])
+        self.assertEqual(self.names(), [])
+
+
 class EdiReceiptTest(unittest.TestCase):
     def merge(self, files):
         sample = {"sha": EDI, "crysta_pin": PIN}
