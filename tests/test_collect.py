@@ -5,6 +5,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import collect
@@ -111,6 +112,20 @@ class CollectTest(unittest.TestCase):
         self.assertEqual(sample["static"]["files"], 1)
         self.assertEqual(sample["static"]["components"][0]["functions"], 1)
         self.assertEqual(sample["python_static"]["components"][0]["name"], "Python package")
+
+    def test_stored_release_gets_the_counts(self):
+        (self.tool.parent / "notes.txt").write_text("note: skipped (generated): core/src/table.cpp\n")
+        sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=self.root, text=True).strip()
+        old = {"sha": sha, "date": "2026-12-01", "static": {"components": [{"name": "Core & headers", "lines": 1}]}}
+        unavailable = {"sha": "b" * 40, "unavailable": True}
+        with mock.patch.object(collect, "fetch_commits", wraps=collect.fetch_commits) as fetch:
+            for _ in range(2):
+                collect.add_component_counts("edi", [old, unavailable], str(self.tool), self.root)
+        self.assertEqual(old["static"]["components"][0]["functions"], 1)
+        self.assertEqual(old["python_static"]["components"][0]["name"], "Python package")
+        self.assertEqual(old["date"], "2026-12-01")
+        self.assertEqual(unavailable, {"sha": "b" * 40, "unavailable": True})
+        self.assertEqual(fetch.call_count, 1, "a release is measured again only once")
 
     def test_other_missing_file_is_refused(self):
         with self.assertRaisesRegex(ValueError, "did not report 1 tracked"):

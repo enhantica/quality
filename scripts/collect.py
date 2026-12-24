@@ -635,6 +635,29 @@ def collect_releases(catalogue, archived, known, bca, docs, from_github):
     return sorted(releases.values(), key=lambda row: (row["published_at"], row["id"]))
 
 
+def lacks_counts(sample):
+    components = sample.get("static", {}).get("components", [])
+    return bool(components) and any("over_complexity" not in part for part in components)
+
+
+def add_component_counts(repo, samples, bca, local_source=None):
+    """Measure the source again for snapshots stored before the counts of each component were collected."""
+    old = {}
+    for sample in samples:
+        if lacks_counts(sample):
+            old.setdefault(sample["sha"], []).append(sample)
+    if not old:
+        return
+    with TemporaryDirectory() as temporary:
+        root = Path(temporary)
+        fetch_commits(repo, set(old), root, local_source)
+        for sha in sorted(old):
+            fresh = collect_historical(repo, sha, root, bca, docs=False, from_github=False)
+            if not fresh.get("unavailable"):
+                for sample in old[sha]:
+                    sample.update(static=fresh["static"], python_static=fresh["python_static"])
+
+
 def collect_edi(root, previous, catalogue, edi_measurements, bca, docs, from_github):
     sample = collect("edi", root, bca, docs, from_github)
     history = previous.get("samples", [])
@@ -650,6 +673,7 @@ def collect_edi(root, previous, catalogue, edi_measurements, bca, docs, from_git
         if row["sha"] != sample["sha"] or datetime.fromisoformat(row["date"]).astimezone(zone).date() != day
     ]
     releases = collect_releases(catalogue, archived, known, bca, docs, from_github)
+    add_component_counts("edi", [release["sample"] for release in releases], bca)
     samples = [{**row, "crysta_pin": known[row["sha"]]["crysta_pin"]} for row in (history + [sample])[-90:]]
     receipts_by_sha = {}
     for receipt in edi_measurements:
@@ -677,6 +701,8 @@ def collect_crysta_pins(edi, previous, local_source, bca, docs, from_github, rec
             fetch_commits("crysta", missing, root, local_source)
             for sha in sorted(missing):
                 known[sha] = collect_historical("crysta", sha, root, bca, docs, from_github)
+    compared = {row["crysta_pin"] for row in releases if row.get("crysta_pin")}
+    add_component_counts("crysta", [known[sha] for sha in sorted(compared)], bca, local_source)
     latest_pin = edi["samples"][-1].get("crysta_pin")
     if from_github and latest_pin in known and latest_pin not in missing:
         previous_sample = known[latest_pin]
