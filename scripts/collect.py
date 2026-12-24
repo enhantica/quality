@@ -3,7 +3,6 @@
 import argparse
 import ast
 import base64
-from collections import Counter
 from datetime import datetime, timezone
 import json
 import math
@@ -44,6 +43,14 @@ CHECKS = {
     "Sanitizer tests": re.compile(r"addresssanitizer|threadsanitizer|asan|ubsan|sanitized", re.I),
     "Docs build": re.compile(r"docs.build|mkdocs", re.I),
 }
+# Per-function references from the README. A function above one of them is counted for its component.
+COMPLEXITY_REFERENCE = 10
+LENGTH_REFERENCE = 50
+# Line coverage of a file falls in one of three bands: below 50 %, 50 % to below 80 %, 80 % and above.
+COVERAGE_BANDS = (50, 80)
+# A receipt lists every file. A snapshot keeps only the files with the most uncovered lines,
+# because each main sample is stored and both pages embed the whole history.
+KEPT_COVERAGE_FILES = 30
 
 
 def capture(*command, cwd=None):
@@ -66,8 +73,12 @@ def walk(space):
         yield from walk(child)
 
 
+def nearest_rank_p90(values):
+    return sorted(values)[math.ceil(0.9 * len(values)) - 1] if values else None
+
+
 def summarize(records, scope, include_locations):
-    components = Counter()
+    components = {}
     hotspots = []
     file_scores = []
     function_count = logical_lines = documentation_lines = 0
@@ -83,7 +94,12 @@ def summarize(records, scope, include_locations):
         component = next(label for path, label in scope.items() if name.startswith(path + "/"))
         metrics = file["metrics"]
         physical = metrics["loc"]["ploc"]
-        components[component] += physical
+        part = components.setdefault(component, {
+            "name": component, "lines": 0, "files": 0, "functions": 0, "over_complexity": 0, "over_length": 0, "p90": [],
+        })
+        part["lines"] += physical
+        part["files"] += 1
+        part["functions"] += metrics["nom"]["functions"]
         logical_lines += metrics["loc"]["lloc"]
         documentation_lines += metrics["loc"]["dloc"]
         function_count += metrics["nom"]["functions"]
@@ -101,6 +117,9 @@ def summarize(records, scope, include_locations):
             # BCA's exit sum includes nested callable spaces. Those have their own rows.
             nested_exits = sum(space["metrics"]["nexits"]["sum"] for space in child["spaces"])
             distributions["p90_exits"].append(function["nexits"]["sum"] - nested_exits)
+            part["p90"].append(complexity)
+            part["over_complexity"] += complexity > COMPLEXITY_REFERENCE
+            part["over_length"] += function["loc"]["ploc"] > LENGTH_REFERENCE
             row = {"score": complexity, "component": component}
             if include_locations:
                 row.update(name=child["name"], path=name, line=child["start_line"])
@@ -110,13 +129,13 @@ def summarize(records, scope, include_locations):
     hotspots.sort(key=lambda row: (-row["score"], row.get("path", ""), row.get("line", 0)))
     return {
         "mi": statistics.median(file_scores) if file_scores else None,
-        **{name: sorted(values)[math.ceil(0.9 * len(values)) - 1] if values else None
-           for name, values in distributions.items()},
+        **{name: nearest_rank_p90(values) for name, values in distributions.items()},
         "files": len(records),
         "functions": function_count,
         "logical": logical_lines,
         "documentation_lines": documentation_lines,
-        "components": [{"name": name, "lines": value} for name, value in components.most_common()],
+        "components": [{**part, "p90": nearest_rank_p90(part["p90"])}
+                       for part in sorted(components.values(), key=lambda part: -part["lines"])],
         "hotspots": hotspots[:6],
     }
 
@@ -226,14 +245,42 @@ def test_results(repo, sha):
     return result, run["url"]
 
 
+def coverage_rows(table, columns):
+    # A file row has the columns of the TOTAL row. Splitting from the right keeps a name with spaces whole.
+    # A file without executable lines has no coverage to show and is left out.
+    rows = []
+    for row in table:
+        fields = row.rsplit(None, columns - 1)
+        if (len(fields) == columns and fields[0] != "TOTAL" and all(fields[n].isdigit() for n in (1, 2, 4, 5, 7, 8))
+                and int(fields[7])):
+            rows.append({"name": fields[0], "covered": int(fields[7]) - int(fields[8]), "total": int(fields[7])})
+    return rows
+
+
+def coverage_distribution(files):
+    bands = [{"files": 0, "lines": 0} for _ in range(len(COVERAGE_BANDS) + 1)]
+    for file in files:
+        band = bands[sum(100 * file["covered"] >= bound * file["total"] for bound in COVERAGE_BANDS)]
+        band["files"] += 1
+        band["lines"] += file["total"]
+    return bands
+
+
 def parse_coverage(repo, directory):
     results = {}
     for report in directory.rglob("coverage-report.txt"):
-        for row in report.read_text().splitlines():
+        table = report.read_text().splitlines()
+        for row in table:
             fields = row.split()
             if len(fields) >= 10 and fields[0] == "TOTAL" and fields[7].isdigit() and fields[8].isdigit():
                 total, missed = int(fields[7]), int(fields[8])
                 results["coverage"] = {"covered": total-missed, "total": total}
+                files = coverage_rows(table, len(fields))
+                # The totals stand on their own. File rows that do not add up to them are left out.
+                if (sum(file["covered"] for file in files), sum(file["total"] for file in files)) == (total-missed, total):
+                    # crysta is private: its file names stop here and only the spread over three bands goes on.
+                    detail = {"distribution": coverage_distribution(files)} if repo == "crysta" else {"files": files}
+                    results["coverage"].update(detail)
     if repo == "crysta":
         for report in directory.rglob("python-surface-coverage.json"):
             data = json.loads(report.read_text())
@@ -329,6 +376,17 @@ def edi_crysta_pin(sha, root):
     return crysta_pin(manifest.stdout)
 
 
+def checked_files(files, covered, total):
+    if type(files) is not list or not all(type(file) is dict for file in files):
+        raise ValueError("Invalid coverage by file in the edi measurement receipt")
+    rows = [{key: file.get(key) for key in ("name", "covered", "total")} for file in files]
+    sound = all(type(row["name"]) is str and row["name"] and type(row["covered"]) is int and type(row["total"]) is int
+                and 0 <= row["covered"] <= row["total"] for row in rows)
+    if not sound or (sum(row["covered"] for row in rows), sum(row["total"] for row in rows)) != (covered, total):
+        raise ValueError("Invalid coverage by file in the edi measurement receipt")
+    return sorted(rows, key=lambda row: (row["covered"] - row["total"], row["name"]))[:KEPT_COVERAGE_FILES]
+
+
 def merge_edi_measurements(sample, receipt):
     if not receipt or receipt["repo"] != "edi" or receipt["sha"] != sample["sha"]:
         return
@@ -346,6 +404,8 @@ def merge_edi_measurements(sample, receipt):
         if type(total) is not int or type(covered) is not int or not 0 <= covered <= total or total == 0:
             raise ValueError("Invalid coverage counts in the edi measurement receipt")
         reports[key] = {"covered": covered, "total": total}
+        if "files" in receipt[key]:
+            reports[key]["files"] = checked_files(receipt[key]["files"], covered, total)
         if "failed_tests" in receipt[key]:
             failures = receipt[key]["failed_tests"]
             if type(failures) is not int or failures <= 0:
@@ -436,6 +496,17 @@ def exact_evidence(sample, previous):
                 sample[key] = previous[key]
 
 
+def checked_distribution(bands, total):
+    if type(bands) is not list or len(bands) != len(COVERAGE_BANDS) + 1 or not all(type(band) is dict for band in bands):
+        raise ValueError("Invalid crysta coverage distribution")
+    # Only the two counts of each band are copied, so nothing else in a receipt can reach the public snapshot.
+    rows = [{key: band.get(key) for key in ("files", "lines")} for band in bands]
+    sound = all(type(row["files"]) is int and type(row["lines"]) is int and 0 <= row["files"] <= row["lines"] for row in rows)
+    if not sound or sum(row["lines"] for row in rows) != total:
+        raise ValueError("Invalid crysta coverage distribution")
+    return rows
+
+
 def merge_crysta_measurements(sample, receipt):
     if receipt["repo"] != "crysta" or receipt["sha"] != sample["sha"]:
         raise ValueError("The coverage receipt does not match the selected crysta pin")
@@ -453,6 +524,8 @@ def merge_crysta_measurements(sample, receipt):
         if type(total) is not int or type(covered) is not int or not 0 <= covered <= total or total == 0:
             raise ValueError("Invalid crysta coverage counts")
         reports[key] = {"covered": covered, "total": total}
+        if "distribution" in receipt[key]:
+            reports[key]["distribution"] = checked_distribution(receipt[key]["distribution"], total)
         if setting := sample.get("coverage_settings", {}).get(key):
             reports[key]["target"] = setting["target"]
     checks = receipt["checks"]

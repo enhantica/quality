@@ -105,7 +105,7 @@ def assemble(parts, pin):
     for phase in ("coverage", "python"):
         part = parts / f"{phase}.json"
         if part.is_file() and (report := json.loads(part.read_text())):
-            receipt[phase] = {key: report[key] for key in ("covered", "total")}
+            receipt[phase] = {key: report[key] for key in ("covered", "total", "distribution") if key in report}
     if not any(receipt.get(key) for key in ("checks", "coverage", "python")):
         raise RuntimeError("The workflow could not prove any measurements")
     for name, status in checks.items():

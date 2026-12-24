@@ -88,6 +88,20 @@ a:focus-visible {outline:2px solid var(--info);outline-offset:2px}
 .range-list li {display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:baseline;padding:2px 0}
 .range-list li::before {content:'';width:6px;height:6px;margin-top:.46em;align-self:start;border-radius:50%;background:var(--tone)}
 .range-list b {color:var(--tone);font-weight:600}
+.improve {margin-top:22px}
+.improve > h2 {margin:0;font-size:var(--font-metric);font-weight:650;letter-spacing:-.02em}
+.improve p {margin:4px 0 0;color:var(--muted);font-size:var(--font-meta)}
+.improve > p {margin:2px 0 12px}
+.improve .grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+.improve .card {padding:0 14px 11px;overflow-x:auto}
+.improve h3 {margin:0 -14px;padding:12px 14px;border-bottom:1px solid var(--line);font-size:var(--font-metric);font-weight:600;letter-spacing:-.02em;line-height:1.25}
+.improve h4 {margin:13px 0 2px;font-size:var(--font-meta);font-weight:600}
+.improve table {width:100%;border-collapse:collapse;font-size:var(--font-meta);font-variant-numeric:tabular-nums}
+.improve th, .improve td {padding:4px 0 4px 12px;border-bottom:1px solid var(--line);font-weight:400;text-align:right;white-space:nowrap}
+.improve thead th {color:var(--muted);font-weight:550;vertical-align:bottom;white-space:normal}
+.improve tr > :first-child {padding-left:0;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.improve td[class] {color:var(--tone)}
+@media(max-width:990px){.improve .grid{grid-template-columns:1fr}}
 @media(max-width:990px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card-info,.readings{padding-inline:13px}}
 @media(max-width:640px){.grid{grid-template-columns:1fr;gap:12px}main{padding:15px 10px 24px}.readings{padding-inline:11px}.reading,.language-head{grid-template-columns:44px minmax(0,1fr);gap:5px}.values,.language-head > div{gap:6px}}
 </style>
@@ -103,6 +117,11 @@ a:focus-visible {outline:2px solid var(--info);outline-offset:2px}
     </div>
   </header>
   <section class="grid" aria-label="Metric cards for crysta and edi" id="cards"></section>
+  <section class="improve" aria-labelledby="improve-title">
+    <h2 id="improve-title">Where to improve first</h2>
+    <p id="improve-scope"></p>
+    <div class="grid" id="improve"></div>
+  </section>
   <footer class="footer">
     <ul class="legend" aria-label="Result legend">
       <li class="pass"><b aria-hidden="true">✓</b>Within reference</li>
@@ -394,6 +413,100 @@ function renderCard(group, card, ediSnapshot) {
     '<span class="hint">'+card.hint+'</span><span class="help-mark" aria-hidden="true">i</span></button></h2><div class="readings">'+
     '<div class="language-head" aria-hidden="true"><div></div><div>'+heads+'</div></div>'+readings+'</div></article>';
 }
+// "Where to improve first" uses the README's references: 10 for cyclomatic complexity, 50 physical lines.
+const directionNumbers = [
+  {label:'Functions over complexity 10',better:-1,unit:'',read:sample=>overReference(sample,'over_complexity')},
+  {label:'Functions over 50 lines',better:-1,unit:'',read:sample=>overReference(sample,'over_length')},
+  {label:'C++ line coverage',better:1,unit:'%',read:sample=>share(sample.coverage)},
+  {label:'Python coverage',better:1,unit:'%',read:sample=>share(sample.python)},
+];
+const directionTones = {better:'pass',worse:'review'};
+// edi measures C++ coverage in the unit tier of its core only.
+const coverageMeasured = ['Core & headers'];
+const coverageBands = ['Below 50%','50% to below 80%','80% or higher'];
+const oneDecimal = value=>Math.round(value*10)/10;
+function componentsOf(sample) {
+  return languages.flatMap(language=>sample[metricsByLanguage[language]]?.components ?? []);
+}
+function overReference(sample, key) {
+  const counts = componentsOf(sample).map(component=>component[key]);
+  // A snapshot taken before these counts were collected has no number here, which is not zero.
+  return counts.length && counts.every(Number.isInteger) ? counts.reduce((sum,count)=>sum+count,0) : null;
+}
+function share(report) {
+  return report?.total > 0 ? 100*report.covered/report.total : null;
+}
+function shown(value, unit = '') {
+  return Number.isFinite(value) ? number(value)+unit : '<span aria-hidden="true">–</span><span class="sr">No report</span>';
+}
+function signed(change, unit = '') {
+  return (change>0 ? '+' : '')+number(change)+unit;
+}
+function changeCell(now, before) {
+  if (!Number.isFinite(now)) return '<td>'+shown(now)+'</td>';
+  return '<td>'+(Number.isFinite(before) ? signed(now-before) : 'no earlier value')+'</td>';
+}
+function componentTable(sample, earlier) {
+  const components = componentsOf(sample);
+  if (!components.length) return '<p>This snapshot has no source metrics.</p>';
+  const before = componentsOf(earlier);
+  return '<table><thead><tr><th scope="col">Component</th><th scope="col">Lines</th><th scope="col">Functions</th>'+
+    '<th scope="col">Over complexity 10</th><th scope="col">Change</th><th scope="col">Over 50 lines</th><th scope="col">Change</th></tr></thead><tbody>'+
+    components.map(component=>{
+      const prior = before.find(item=>item.name===component.name) ?? {};
+      return '<tr><th scope="row">'+escapeHtml(component.name)+'</th><td>'+shown(component.lines)+'</td><td>'+shown(component.functions)+'</td>'+
+        ['over_complexity','over_length'].map(key=>'<td>'+shown(component[key])+'</td>'+changeCell(component[key],prior[key])).join('')+'</tr>';
+    }).join('')+'</tbody></table>';
+}
+function uncoveredFiles(sample) {
+  const files = sample.coverage?.files;
+  const unmeasured = (sample.static?.components ?? []).map(component=>component.name).filter(name=>!coverageMeasured.includes(name));
+  const gap = unmeasured.length ? '<p>No coverage measurement: '+escapeHtml(unmeasured.join(', '))+'.</p>' : '';
+  if (!Array.isArray(files)) return '<p>This snapshot has no coverage by file.</p>'+gap;
+  const worst = files.slice().sort((a,b)=>(b.total-b.covered)-(a.total-a.covered) || a.name.localeCompare(b.name)).slice(0,15);
+  return '<table><thead><tr><th scope="col">File</th><th scope="col">Covered lines</th><th scope="col">Coverage</th></tr></thead><tbody>'+
+    worst.map(file=>'<tr><th scope="row">'+escapeHtml(file.name)+'</th><td>'+number(file.covered)+' of '+number(file.total)+
+      '</td><td>'+shown(share(file),'%')+'</td></tr>').join('')+'</tbody></table>'+gap;
+}
+function coverageSpread(sample) {
+  const bands = sample.coverage?.distribution;
+  if (!Array.isArray(bands)) return '<p>This snapshot has no coverage by file.</p>';
+  return '<table><thead><tr><th scope="col">Line coverage of a file</th><th scope="col">Files</th><th scope="col">Lines</th></tr></thead><tbody>'+
+    coverageBands.map((label,index)=>'<tr><th scope="row">'+label+'</th><td>'+shown(bands[index]?.files)+'</td><td>'+
+      shown(bands[index]?.lines)+'</td></tr>').join('')+'</tbody></table>';
+}
+function directionTable(sample, earlier) {
+  return '<table><thead><tr><th scope="col">Number</th><th scope="col">Before</th><th scope="col">Now</th><th scope="col">Change</th></tr></thead><tbody>'+
+    directionNumbers.map(({label,better,unit,read})=>{
+      const now = read(sample);
+      const before = read(earlier);
+      let change = '<td class="missing">no earlier value</td>';
+      if (now == null) change = '<td>'+shown(now)+'</td>';
+      else if (before != null) {
+        // The change is taken from the rounded values, so it agrees with the two numbers beside it.
+        const difference = oneDecimal(oneDecimal(now)-oneDecimal(before));
+        const verdict = difference === 0 ? 'unchanged' : difference*better > 0 ? 'better' : 'worse';
+        const tone = directionTones[verdict] ? ' class="'+directionTones[verdict]+'"' : '';
+        change = '<td'+tone+'>'+signed(difference,unit && ' pp')+' · '+verdict+'</td>';
+      }
+      return '<tr><th scope="row">'+label+'</th><td>'+shown(before,unit)+'</td><td>'+shown(now,unit)+'</td>'+change+'</tr>';
+    }).join('')+'</tbody></table>';
+}
+function renderImprove(ediSnapshot) {
+  // The previous release is the next measured entry below the selected one in the picker.
+  const previous = choices.slice(choices.indexOf(selectedRelease)+1).find(release=>!release.sample.unavailable);
+  document.querySelector('#improve-scope').textContent = previous
+    ? 'Changes are against edi '+previous.tag+', the previous release in the picker, and the crysta SDK it pins.'
+    : 'There is no earlier release to compare with.';
+  document.querySelector('#improve').innerHTML = projects.map(project=>{
+    const sample = snapshotFor(project,ediSnapshot);
+    const earlier = previous ? snapshotFor(project,previous.sample) : {};
+    return '<article class="card" data-group="maintainability"><h3>'+project+'</h3><h4>Components</h4>'+componentTable(sample,earlier)+
+      (project === 'edi' ? '<h4>Files with the most uncovered lines</h4>'+uncoveredFiles(sample)
+        : '<h4>Files by line coverage</h4>'+coverageSpread(sample))+
+      '<h4>Direction since the previous release</h4>'+directionTable(sample,earlier)+'</article>';
+  }).join('');
+}
 const tooltip = document.querySelector('#metric-tooltip');
 let activeTrigger;
 let pinned = false;
@@ -512,6 +625,7 @@ function renderSnapshot() {
   cards.setAttribute('aria-label','Metric cards for edi '+version+' and its pinned crysta SDK');
   cards.innerHTML = Object.entries(groups)
     .flatMap(([group,metrics])=>metrics.map(card=>renderCard(group,card,ediSnapshot))).join('');
+  renderImprove(ediSnapshot);
   document.querySelector('#trends-link').textContent = selectedRelease ? 'Main-branch trends ↗' : 'Trends and components ↗';
   bindTooltipTriggers();
 }
