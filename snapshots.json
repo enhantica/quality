@@ -4043,7 +4043,7 @@
         },
         {
           "sha": "9a7dca458405601cb9a92d4e3da6b8527e2cfc61",
-          "date": "2026-12-24T08:49:59.548645+00:00",
+          "date": "2026-12-24T08:51:31.980819+00:00",
           "static": {
             "mi": 28.40032559728125,
             "p90": 10,
@@ -4190,15 +4190,21 @@
             "total": 107132,
             "target": 80
           },
-          "measurement_run": 51474351217,
+          "measurement_run": 51547723335,
           "checks_url": "https://github.com/enhantica/quality/actions/runs/51474351217",
           "checks_scope": {
             "Clang static analysis": "Pinned SDK's Linux clang-tidy task",
             "Ruff": "Pinned SDK's Ruff lint and format checks"
           },
-          "coverage_url": "https://github.com/enhantica/quality/actions/runs/51474351217",
+          "coverage_url": "https://github.com/enhantica/quality/actions/runs/51547723335",
           "coverage_sources": {
-            "coverage": "https://github.com/enhantica/quality/actions/runs/51474351217"
+            "coverage": "https://github.com/enhantica/quality/actions/runs/51474351217",
+            "python": "https://github.com/enhantica/quality/actions/runs/51547723335"
+          },
+          "python": {
+            "covered": 581,
+            "total": 674,
+            "target": 80
           }
         }
       ],
@@ -6179,15 +6185,21 @@
             "total": 107132,
             "target": 80
           },
-          "measurement_run": 51474351217,
+          "measurement_run": 51547723335,
           "checks_url": "https://github.com/enhantica/quality/actions/runs/51474351217",
           "checks_scope": {
             "Clang static analysis": "Pinned SDK's Linux clang-tidy task",
             "Ruff": "Pinned SDK's Ruff lint and format checks"
           },
-          "coverage_url": "https://github.com/enhantica/quality/actions/runs/51474351217",
+          "coverage_url": "https://github.com/enhantica/quality/actions/runs/51547723335",
           "coverage_sources": {
-            "coverage": "https://github.com/enhantica/quality/actions/runs/51474351217"
+            "coverage": "https://github.com/enhantica/quality/actions/runs/51474351217",
+            "python": "https://github.com/enhantica/quality/actions/runs/51547723335"
+          },
+          "python": {
+            "covered": 581,
+            "total": 674,
+            "target": 80
           }
         },
         "b7a00d44a18fcf7f9656fc311539cb0d56067737": {
@@ -6614,8 +6626,7 @@
       },
       "pending_measurements": [
         "57c175cb3d83833567aef9e93da1f8e437a6a9fd",
-        "87167fffc195324b13357f126250418311260118",
-        "9a7dca458405601cb9a92d4e3da6b8527e2cfc61"
+        "87167fffc195324b13357f126250418311260118"
       ]
     },
     "edi": {
@@ -11484,7 +11495,7 @@
         },
         {
           "sha": "e5a3178b29fdc5535a5df3017e55104ff2d28046",
-          "date": "2026-12-24T08:49:59.548645+00:00",
+          "date": "2026-12-24T08:51:31.980819+00:00",
           "static": {
             "mi": 27.322741738088553,
             "p90": 15,
