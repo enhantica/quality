@@ -4372,6 +4372,172 @@
             "total": 674,
             "target": 80
           }
+        },
+        {
+          "sha": "9a7dca458405601cb9a92d4e3da6b8527e2cfc61",
+          "date": "2026-12-26T09:16:18.245953+00:00",
+          "static": {
+            "mi": 28.40032559728125,
+            "p90": 10,
+            "p90_cognitive": 14,
+            "p90_length": 37,
+            "p90_arguments": 4,
+            "p90_exits": 3,
+            "files": 311,
+            "functions": 5908,
+            "logical": 62390,
+            "documentation_lines": 2080,
+            "components": [
+              {
+                "name": "Engine",
+                "lines": 104271,
+                "files": 193,
+                "functions": 4511,
+                "over_complexity": 563,
+                "over_length": 376,
+                "p90": 13
+              },
+              {
+                "name": "Public headers",
+                "lines": 11849,
+                "files": 102,
+                "functions": 1206,
+                "over_complexity": 8,
+                "over_length": 5,
+                "p90": 2
+              },
+              {
+                "name": "Bindings",
+                "lines": 6301,
+                "files": 15,
+                "functions": 159,
+                "over_complexity": 8,
+                "over_length": 11,
+                "p90": 6
+              },
+              {
+                "name": "Native CLI",
+                "lines": 1242,
+                "files": 1,
+                "functions": 32,
+                "over_complexity": 9,
+                "over_length": 8,
+                "p90": 15
+              }
+            ],
+            "hotspots": [
+              {
+                "score": 333,
+                "component": "Engine",
+                "name": "Function in Engine"
+              },
+              {
+                "score": 285,
+                "component": "Engine",
+                "name": "Function in Engine"
+              },
+              {
+                "score": 283,
+                "component": "Bindings",
+                "name": "Function in Bindings"
+              },
+              {
+                "score": 277,
+                "component": "Engine",
+                "name": "Function in Engine"
+              },
+              {
+                "score": 272,
+                "component": "Engine",
+                "name": "Function in Engine"
+              },
+              {
+                "score": 243,
+                "component": "Engine",
+                "name": "Function in Engine"
+              }
+            ]
+          },
+          "python_static": {
+            "mi": 45.85406754166799,
+            "p90": 6,
+            "p90_cognitive": 9,
+            "p90_length": 15,
+            "p90_arguments": 0,
+            "p90_exits": 2,
+            "files": 2,
+            "functions": 2,
+            "logical": 61,
+            "documentation_lines": 41,
+            "components": [
+              {
+                "name": "Python bootstrap",
+                "lines": 81,
+                "files": 2,
+                "functions": 2,
+                "over_complexity": 0,
+                "over_length": 0,
+                "p90": 6
+              }
+            ],
+            "hotspots": [
+              {
+                "score": 6,
+                "component": "Python bootstrap",
+                "name": "Function in Python bootstrap"
+              },
+              {
+                "score": 3,
+                "component": "Python bootstrap",
+                "name": "Function in Python bootstrap"
+              }
+            ]
+          },
+          "python_docs": {
+            "covered": 2,
+            "total": 2
+          },
+          "generated_files": 0,
+          "docs": {
+            "covered": 747,
+            "total": 4489
+          },
+          "checks": {
+            "Clang static analysis": "Passed",
+            "Ruff": "Passed"
+          },
+          "ci_url": null,
+          "coverage_settings": {
+            "coverage": {
+              "target": 80,
+              "line": 281
+            },
+            "python": {
+              "target": 80,
+              "line": 282
+            }
+          },
+          "coverage": {
+            "covered": 86392,
+            "total": 107132,
+            "target": 80
+          },
+          "measurement_run": 51547723335,
+          "checks_url": "https://github.com/enhantica/quality/actions/runs/51474351217",
+          "checks_scope": {
+            "Clang static analysis": "Pinned SDK's Linux clang-tidy task",
+            "Ruff": "Pinned SDK's Ruff lint and format checks"
+          },
+          "coverage_url": "https://github.com/enhantica/quality/actions/runs/51547723335",
+          "coverage_sources": {
+            "coverage": "https://github.com/enhantica/quality/actions/runs/51474351217",
+            "python": "https://github.com/enhantica/quality/actions/runs/51547723335"
+          },
+          "python": {
+            "covered": 581,
+            "total": 674,
+            "target": 80
+          }
         }
       ],
       "dev": [
@@ -4402,83 +4568,106 @@
         {
           "sha": "08babb57ebb68947dddea5d9fded3ae1be1305c1",
           "date": "2026-12-25T09:29:36.677514+00:00",
+          "measurement_run": 51803444446,
+          "coverage": {
+            "covered": 91410,
+            "total": 112542
+          },
+          "docs": {
+            "covered": 799,
+            "total": 4735
+          },
           "static": {
             "mi": 28.325640734997478,
+            "p90": 11,
+            "files": 318,
+            "functions": 6633
+          },
+          "python_static": {
+            "files": 2,
+            "functions": 2
+          }
+        },
+        {
+          "sha": "7339cea684a1791700c033ff3bfbdef4aea8cdbf",
+          "date": "2026-12-26T09:16:38.886635+00:00",
+          "static": {
+            "mi": 27.72010429375262,
             "p90": 11,
             "p90_cognitive": 15,
             "p90_length": 38,
             "p90_arguments": 4,
             "p90_exits": 3,
-            "files": 318,
-            "functions": 6633,
-            "logical": 66082,
-            "documentation_lines": 2211,
+            "files": 326,
+            "functions": 6971,
+            "logical": 69626,
+            "documentation_lines": 2275,
             "components": [
               {
                 "name": "Engine",
-                "lines": 111577,
-                "files": 198,
-                "functions": 5167,
-                "over_complexity": 662,
-                "over_length": 412,
-                "p90": 12
+                "lines": 117910,
+                "files": 203,
+                "functions": 5446,
+                "over_complexity": 707,
+                "over_length": 428,
+                "p90": 13
               },
               {
                 "name": "Public headers",
-                "lines": 12357,
-                "files": 104,
-                "functions": 1258,
+                "lines": 12536,
+                "files": 105,
+                "functions": 1271,
                 "over_complexity": 8,
                 "over_length": 5,
                 "p90": 2
               },
               {
                 "name": "Bindings",
-                "lines": 6559,
-                "files": 15,
-                "functions": 168,
+                "lines": 6948,
+                "files": 17,
+                "functions": 211,
                 "over_complexity": 8,
                 "over_length": 11,
-                "p90": 6
+                "p90": 5
               },
               {
                 "name": "Native CLI",
-                "lines": 1361,
+                "lines": 1260,
                 "files": 1,
-                "functions": 40,
-                "over_complexity": 9,
-                "over_length": 8,
-                "p90": 15
+                "functions": 43,
+                "over_complexity": 8,
+                "over_length": 5,
+                "p90": 16
               }
             ],
             "hotspots": [
               {
-                "score": 289,
+                "score": 293,
                 "component": "Bindings",
                 "name": "Function in Bindings"
               },
               {
-                "score": 281,
+                "score": 282,
                 "component": "Engine",
                 "name": "Function in Engine"
               },
               {
-                "score": 254,
+                "score": 263,
                 "component": "Engine",
                 "name": "Function in Engine"
               },
               {
-                "score": 245,
+                "score": 244,
                 "component": "Engine",
                 "name": "Function in Engine"
               },
               {
-                "score": 193,
+                "score": 236,
                 "component": "Engine",
                 "name": "Function in Engine"
               },
               {
-                "score": 101,
+                "score": 102,
                 "component": "Engine",
                 "name": "Function in Engine"
               }
@@ -4525,8 +4714,8 @@
           },
           "generated_files": 0,
           "docs": {
-            "covered": 799,
-            "total": 4735
+            "covered": 811,
+            "total": 4828
           },
           "coverage_settings": {
             "coverage": {
@@ -4537,228 +4726,10 @@
               "target": 80,
               "line": 283
             }
-          },
-          "coverage": {
-            "covered": 91410,
-            "total": 112542,
-            "distribution": [
-              {
-                "files": 25,
-                "lines": 2399
-              },
-              {
-                "files": 50,
-                "lines": 34534
-              },
-              {
-                "files": 155,
-                "lines": 75609
-              }
-            ],
-            "target": 80
-          },
-          "python": {
-            "covered": 606,
-            "total": 702,
-            "target": 80
-          },
-          "measurement_run": 51803444446,
-          "checks_url": "https://github.com/enhantica/quality/actions/runs/51803444446",
-          "checks": {
-            "Clang static analysis": "Passed",
-            "Ruff": "Passed"
-          },
-          "checks_scope": {
-            "Clang static analysis": "Pinned SDK's Linux clang-tidy task",
-            "Ruff": "Pinned SDK's Ruff lint and format checks"
-          },
-          "coverage_url": "https://github.com/enhantica/quality/actions/runs/51803444446",
-          "coverage_sources": {
-            "coverage": "https://github.com/enhantica/quality/actions/runs/51803444446",
-            "python": "https://github.com/enhantica/quality/actions/runs/51803444446"
           }
         }
       ],
       "pins": {
-        "08babb57ebb68947dddea5d9fded3ae1be1305c1": {
-          "sha": "08babb57ebb68947dddea5d9fded3ae1be1305c1",
-          "date": "2026-12-25T09:29:49.226907+00:00",
-          "static": {
-            "mi": 28.325640734997478,
-            "p90": 11,
-            "p90_cognitive": 15,
-            "p90_length": 38,
-            "p90_arguments": 4,
-            "p90_exits": 3,
-            "files": 318,
-            "functions": 6633,
-            "logical": 66082,
-            "documentation_lines": 2211,
-            "components": [
-              {
-                "name": "Engine",
-                "lines": 111577,
-                "files": 198,
-                "functions": 5167,
-                "over_complexity": 662,
-                "over_length": 412,
-                "p90": 12
-              },
-              {
-                "name": "Public headers",
-                "lines": 12357,
-                "files": 104,
-                "functions": 1258,
-                "over_complexity": 8,
-                "over_length": 5,
-                "p90": 2
-              },
-              {
-                "name": "Bindings",
-                "lines": 6559,
-                "files": 15,
-                "functions": 168,
-                "over_complexity": 8,
-                "over_length": 11,
-                "p90": 6
-              },
-              {
-                "name": "Native CLI",
-                "lines": 1361,
-                "files": 1,
-                "functions": 40,
-                "over_complexity": 9,
-                "over_length": 8,
-                "p90": 15
-              }
-            ],
-            "hotspots": [
-              {
-                "score": 289,
-                "component": "Bindings",
-                "name": "Function in Bindings"
-              },
-              {
-                "score": 281,
-                "component": "Engine",
-                "name": "Function in Engine"
-              },
-              {
-                "score": 254,
-                "component": "Engine",
-                "name": "Function in Engine"
-              },
-              {
-                "score": 245,
-                "component": "Engine",
-                "name": "Function in Engine"
-              },
-              {
-                "score": 193,
-                "component": "Engine",
-                "name": "Function in Engine"
-              },
-              {
-                "score": 101,
-                "component": "Engine",
-                "name": "Function in Engine"
-              }
-            ]
-          },
-          "python_static": {
-            "mi": 45.85406754166799,
-            "p90": 6,
-            "p90_cognitive": 9,
-            "p90_length": 15,
-            "p90_arguments": 0,
-            "p90_exits": 2,
-            "files": 2,
-            "functions": 2,
-            "logical": 61,
-            "documentation_lines": 41,
-            "components": [
-              {
-                "name": "Python bootstrap",
-                "lines": 81,
-                "files": 2,
-                "functions": 2,
-                "over_complexity": 0,
-                "over_length": 0,
-                "p90": 6
-              }
-            ],
-            "hotspots": [
-              {
-                "score": 6,
-                "component": "Python bootstrap",
-                "name": "Function in Python bootstrap"
-              },
-              {
-                "score": 3,
-                "component": "Python bootstrap",
-                "name": "Function in Python bootstrap"
-              }
-            ]
-          },
-          "python_docs": {
-            "covered": 2,
-            "total": 2
-          },
-          "generated_files": 0,
-          "docs": {
-            "covered": 799,
-            "total": 4735
-          },
-          "coverage_settings": {
-            "coverage": {
-              "target": 80,
-              "line": 282
-            },
-            "python": {
-              "target": 80,
-              "line": 283
-            }
-          },
-          "coverage": {
-            "covered": 91410,
-            "total": 112542,
-            "distribution": [
-              {
-                "files": 25,
-                "lines": 2399
-              },
-              {
-                "files": 50,
-                "lines": 34534
-              },
-              {
-                "files": 155,
-                "lines": 75609
-              }
-            ],
-            "target": 80
-          },
-          "python": {
-            "covered": 606,
-            "total": 702,
-            "target": 80
-          },
-          "measurement_run": 51803444446,
-          "checks_url": "https://github.com/enhantica/quality/actions/runs/51803444446",
-          "checks": {
-            "Clang static analysis": "Passed",
-            "Ruff": "Passed"
-          },
-          "checks_scope": {
-            "Clang static analysis": "Pinned SDK's Linux clang-tidy task",
-            "Ruff": "Pinned SDK's Ruff lint and format checks"
-          },
-          "coverage_url": "https://github.com/enhantica/quality/actions/runs/51803444446",
-          "coverage_sources": {
-            "coverage": "https://github.com/enhantica/quality/actions/runs/51803444446",
-            "python": "https://github.com/enhantica/quality/actions/runs/51803444446"
-          }
-        },
         "29c37200b131d70718c789d131ed4b924c212ee3": {
           "sha": "29c37200b131d70718c789d131ed4b924c212ee3",
           "date": "2026-11-22T23:04:29.689281+00:00",
@@ -5831,6 +5802,146 @@
           },
           "coverage_sources": {
             "python": "https://github.com/enhantica/quality/actions/runs/44526058006"
+          }
+        },
+        "7339cea684a1791700c033ff3bfbdef4aea8cdbf": {
+          "sha": "7339cea684a1791700c033ff3bfbdef4aea8cdbf",
+          "date": "2026-12-26T09:16:56.928849+00:00",
+          "static": {
+            "mi": 27.72010429375262,
+            "p90": 11,
+            "p90_cognitive": 15,
+            "p90_length": 38,
+            "p90_arguments": 4,
+            "p90_exits": 3,
+            "files": 326,
+            "functions": 6971,
+            "logical": 69626,
+            "documentation_lines": 2275,
+            "components": [
+              {
+                "name": "Engine",
+                "lines": 117910,
+                "files": 203,
+                "functions": 5446,
+                "over_complexity": 707,
+                "over_length": 428,
+                "p90": 13
+              },
+              {
+                "name": "Public headers",
+                "lines": 12536,
+                "files": 105,
+                "functions": 1271,
+                "over_complexity": 8,
+                "over_length": 5,
+                "p90": 2
+              },
+              {
+                "name": "Bindings",
+                "lines": 6948,
+                "files": 17,
+                "functions": 211,
+                "over_complexity": 8,
+                "over_length": 11,
+                "p90": 5
+              },
+              {
+                "name": "Native CLI",
+                "lines": 1260,
+                "files": 1,
+                "functions": 43,
+                "over_complexity": 8,
+                "over_length": 5,
+                "p90": 16
+              }
+            ],
+            "hotspots": [
+              {
+                "score": 293,
+                "component": "Bindings",
+                "name": "Function in Bindings"
+              },
+              {
+                "score": 282,
+                "component": "Engine",
+                "name": "Function in Engine"
+              },
+              {
+                "score": 263,
+                "component": "Engine",
+                "name": "Function in Engine"
+              },
+              {
+                "score": 244,
+                "component": "Engine",
+                "name": "Function in Engine"
+              },
+              {
+                "score": 236,
+                "component": "Engine",
+                "name": "Function in Engine"
+              },
+              {
+                "score": 102,
+                "component": "Engine",
+                "name": "Function in Engine"
+              }
+            ]
+          },
+          "python_static": {
+            "mi": 45.85406754166799,
+            "p90": 6,
+            "p90_cognitive": 9,
+            "p90_length": 15,
+            "p90_arguments": 0,
+            "p90_exits": 2,
+            "files": 2,
+            "functions": 2,
+            "logical": 61,
+            "documentation_lines": 41,
+            "components": [
+              {
+                "name": "Python bootstrap",
+                "lines": 81,
+                "files": 2,
+                "functions": 2,
+                "over_complexity": 0,
+                "over_length": 0,
+                "p90": 6
+              }
+            ],
+            "hotspots": [
+              {
+                "score": 6,
+                "component": "Python bootstrap",
+                "name": "Function in Python bootstrap"
+              },
+              {
+                "score": 3,
+                "component": "Python bootstrap",
+                "name": "Function in Python bootstrap"
+              }
+            ]
+          },
+          "python_docs": {
+            "covered": 2,
+            "total": 2
+          },
+          "generated_files": 0,
+          "docs": {
+            "covered": 811,
+            "total": 4828
+          },
+          "coverage_settings": {
+            "coverage": {
+              "target": 80,
+              "line": 282
+            },
+            "python": {
+              "target": 80,
+              "line": 283
+            }
           }
         },
         "7e1c783c4a7b4a7d3973405ec414f685eaf88fae": {
@@ -7181,7 +7292,8 @@
         }
       },
       "pending_measurements": [
-        "57c175cb3d83833567aef9e93da1f8e437a6a9fd"
+        "57c175cb3d83833567aef9e93da1f8e437a6a9fd",
+        "7339cea684a1791700c033ff3bfbdef4aea8cdbf"
       ]
     },
     "edi": {
@@ -12523,6 +12635,244 @@
             "Clang static analysis": "Linux core, CLI, and bindings compilation database"
           },
           "checks_url": "https://github.com/enhantica/quality/actions/runs/51539268454"
+        },
+        {
+          "sha": "e5a3178b29fdc5535a5df3017e55104ff2d28046",
+          "date": "2026-12-26T09:16:18.245953+00:00",
+          "static": {
+            "mi": 27.322741738088553,
+            "p90": 15,
+            "p90_cognitive": 18,
+            "p90_length": 34,
+            "p90_arguments": 4,
+            "p90_exits": 5,
+            "files": 398,
+            "functions": 11209,
+            "logical": 144216,
+            "documentation_lines": 2713,
+            "components": [
+              {
+                "name": "Desktop app",
+                "lines": 118597,
+                "files": 230,
+                "functions": 6666,
+                "over_complexity": 1096,
+                "over_length": 372,
+                "p90": 17
+              },
+              {
+                "name": "Core & headers",
+                "lines": 80138,
+                "files": 155,
+                "functions": 4262,
+                "over_complexity": 578,
+                "over_length": 286,
+                "p90": 14
+              },
+              {
+                "name": "Bindings",
+                "lines": 7035,
+                "files": 4,
+                "functions": 169,
+                "over_complexity": 11,
+                "over_length": 6,
+                "p90": 8
+              },
+              {
+                "name": "Assistant native",
+                "lines": 1124,
+                "files": 4,
+                "functions": 79,
+                "over_complexity": 14,
+                "over_length": 4,
+                "p90": 20
+              },
+              {
+                "name": "Native CLI",
+                "lines": 1069,
+                "files": 5,
+                "functions": 33,
+                "over_complexity": 9,
+                "over_length": 4,
+                "p90": 25
+              }
+            ],
+            "hotspots": [
+              {
+                "score": 674,
+                "component": "Desktop app",
+                "name": "DemoDriver::check_layout",
+                "path": "app/src/demo_driver.cpp",
+                "line": 8957
+              },
+              {
+                "score": 587,
+                "component": "Desktop app",
+                "name": "DemoDriver::perform",
+                "path": "app/src/demo_driver.cpp",
+                "line": 6618
+              },
+              {
+                "score": 386,
+                "component": "Desktop app",
+                "name": "AssistantWidgetInput::advance",
+                "path": "app/src/assistant_widget_input.cpp",
+                "line": 701
+              },
+              {
+                "score": 384,
+                "component": "Desktop app",
+                "name": "DemoDriver::next_action",
+                "path": "app/src/demo_driver.cpp",
+                "line": 4869
+              },
+              {
+                "score": 364,
+                "component": "Desktop app",
+                "name": "DemoDriver::DemoDriver",
+                "path": "app/src/demo_driver.cpp",
+                "line": 192
+              },
+              {
+                "score": 359,
+                "component": "Bindings",
+                "name": "NB_MODULE",
+                "path": "lib/src/bindings.cpp",
+                "line": 2962
+              }
+            ]
+          },
+          "python_static": {
+            "mi": 16.627531607714914,
+            "p90": 8,
+            "p90_cognitive": 11,
+            "p90_length": 26,
+            "p90_arguments": 4,
+            "p90_exits": 3,
+            "files": 8,
+            "functions": 266,
+            "logical": 2075,
+            "documentation_lines": 869,
+            "components": [
+              {
+                "name": "Python package",
+                "lines": 3812,
+                "files": 7,
+                "functions": 266,
+                "over_complexity": 16,
+                "over_length": 10,
+                "p90": 8
+              },
+              {
+                "name": "Python import alias",
+                "lines": 3,
+                "files": 1,
+                "functions": 0,
+                "over_complexity": 0,
+                "over_length": 0,
+                "p90": null
+              }
+            ],
+            "hotspots": [
+              {
+                "score": 19,
+                "component": "Python package",
+                "name": "_run_calc_held",
+                "path": "lib/edi/__main__.py",
+                "line": 1482
+              },
+              {
+                "score": 17,
+                "component": "Python package",
+                "name": "run_magnetic",
+                "path": "lib/edi/__main__.py",
+                "line": 1073
+              },
+              {
+                "score": 15,
+                "component": "Python package",
+                "name": "fit",
+                "path": "lib/edi/__init__.py",
+                "line": 675
+              },
+              {
+                "score": 15,
+                "component": "Python package",
+                "name": "_source_state",
+                "path": "lib/edi/__main__.py",
+                "line": 1370
+              },
+              {
+                "score": 14,
+                "component": "Python package",
+                "name": "from_dict",
+                "path": "lib/edi/__init__.py",
+                "line": 1592
+              },
+              {
+                "score": 14,
+                "component": "Python package",
+                "name": "main",
+                "path": "lib/edi/__main__.py",
+                "line": 1788
+              }
+            ]
+          },
+          "python_docs": {
+            "covered": 99,
+            "total": 139
+          },
+          "generated_files": 1,
+          "docs": {
+            "covered": 926,
+            "total": 5275
+          },
+          "checks": {
+            "Clang static analysis": "Passed",
+            "Ruff": "Passed",
+            "Sanitizer tests": "Cancelled",
+            "Docs build": "Cancelled"
+          },
+          "ci_url": "https://github.com/enhantica/edi/actions/runs/49952041782",
+          "coverage_settings": {
+            "coverage": {
+              "target": 80,
+              "line": 137
+            },
+            "python": {
+              "target": 80,
+              "line": 132
+            }
+          },
+          "crysta_pin": "9a7dca458405601cb9a92d4e3da6b8527e2cfc61",
+          "known_failing": {
+            "edi": {
+              "count": 3,
+              "next_expiry": "2027-01-15"
+            },
+            "crysta": {
+              "count": 0
+            }
+          },
+          "coverage": {
+            "covered": 27207,
+            "total": 76782,
+            "target": 80
+          },
+          "python": {
+            "covered": 1439,
+            "total": 2287,
+            "target": 80
+          },
+          "coverage_url": "https://github.com/enhantica/quality/actions/runs/51539268454",
+          "coverage_sources": {
+            "coverage": "https://github.com/enhantica/quality/actions/runs/51539268454",
+            "python": "https://github.com/enhantica/quality/actions/runs/51539268454"
+          },
+          "checks_scope": {
+            "Clang static analysis": "Linux core, CLI, and bindings compilation database"
+          },
+          "checks_url": "https://github.com/enhantica/quality/actions/runs/51539268454"
         }
       ],
       "releases": [
@@ -17484,53 +17834,91 @@
         {
           "sha": "70bf7bb3b782749e770b25c55e88f719a5a4c908",
           "date": "2026-12-25T09:29:36.677514+00:00",
+          "crysta_pin": "08babb57ebb68947dddea5d9fded3ae1be1305c1",
+          "measurement_run": 51759975509,
+          "known_failing": {
+            "edi": {
+              "count": 5643,
+              "next_expiry": "2027-01-15",
+              "came": 2,
+              "went": 657
+            },
+            "crysta": {
+              "count": 595,
+              "next_expiry": "2027-01-19",
+              "came": 0,
+              "went": 2640
+            }
+          },
+          "coverage": {
+            "covered": 37453,
+            "total": 98928
+          },
+          "docs": {
+            "covered": 1156,
+            "total": 5988
+          },
           "static": {
             "mi": 27.13733171124165,
+            "p90": 15,
+            "files": 456,
+            "functions": 14083
+          },
+          "python_static": {
+            "files": 8,
+            "functions": 290
+          }
+        },
+        {
+          "sha": "fb964ec8e2a182ed9b37ce01af129aa02313e0a4",
+          "date": "2026-12-26T09:16:38.886635+00:00",
+          "static": {
+            "mi": 27.046000959452613,
             "p90": 15,
             "p90_cognitive": 19,
             "p90_length": 33,
             "p90_arguments": 4,
             "p90_exits": 4,
-            "files": 456,
-            "functions": 14083,
-            "logical": 167667,
-            "documentation_lines": 3249,
+            "files": 457,
+            "functions": 14235,
+            "logical": 169517,
+            "documentation_lines": 3290,
             "components": [
               {
                 "name": "Desktop app",
-                "lines": 129861,
-                "files": 239,
-                "functions": 7722,
-                "over_complexity": 1357,
-                "over_length": 366,
+                "lines": 130816,
+                "files": 240,
+                "functions": 7783,
+                "over_complexity": 1368,
+                "over_length": 372,
                 "p90": 17
               },
               {
                 "name": "Core & headers",
-                "lines": 103975,
+                "lines": 105582,
                 "files": 204,
-                "functions": 6046,
-                "over_complexity": 883,
-                "over_length": 348,
+                "functions": 6134,
+                "over_complexity": 899,
+                "over_length": 350,
                 "p90": 14
               },
               {
                 "name": "Bindings",
-                "lines": 7468,
+                "lines": 7517,
                 "files": 4,
-                "functions": 190,
+                "functions": 193,
                 "over_complexity": 12,
                 "over_length": 6,
                 "p90": 7
               },
               {
                 "name": "Native CLI",
-                "lines": 1145,
+                "lines": 1155,
                 "files": 5,
                 "functions": 42,
                 "over_complexity": 13,
                 "over_length": 7,
-                "p90": 25
+                "p90": 26
               },
               {
                 "name": "Assistant native",
@@ -17548,62 +17936,62 @@
                 "component": "Desktop app",
                 "name": "DemoDriver::check_layout",
                 "path": "app/src/demo_driver.cpp",
-                "line": 9240
+                "line": 9300
               },
               {
-                "score": 600,
+                "score": 606,
                 "component": "Desktop app",
                 "name": "DemoDriver::perform",
                 "path": "app/src/demo_driver.cpp",
-                "line": 6868
+                "line": 6913
               },
               {
-                "score": 451,
+                "score": 473,
                 "component": "Core & headers",
                 "name": "FitSequenceRun::State::State",
                 "path": "core/src/fit_sequence.cpp",
-                "line": 2673
+                "line": 2776
               },
               {
                 "score": 395,
                 "component": "Desktop app",
                 "name": "DemoDriver::next_action",
                 "path": "app/src/demo_driver.cpp",
-                "line": 5077
+                "line": 5122
               },
               {
-                "score": 386,
+                "score": 391,
                 "component": "Desktop app",
                 "name": "DemoDriver::DemoDriver",
                 "path": "app/src/demo_driver.cpp",
                 "line": 192
               },
               {
-                "score": 383,
+                "score": 389,
                 "component": "Bindings",
                 "name": "NB_MODULE",
                 "path": "lib/src/bindings.cpp",
-                "line": 3150
+                "line": 3178
               }
             ]
           },
           "python_static": {
-            "mi": 14.58945708726588,
+            "mi": 12.691412966687626,
             "p90": 8,
             "p90_cognitive": 10,
             "p90_length": 26,
             "p90_arguments": 4,
             "p90_exits": 3,
             "files": 8,
-            "functions": 290,
-            "logical": 2248,
-            "documentation_lines": 973,
+            "functions": 299,
+            "logical": 2300,
+            "documentation_lines": 998,
             "components": [
               {
                 "name": "Python package",
-                "lines": 4136,
+                "lines": 4223,
                 "files": 7,
-                "functions": 290,
+                "functions": 299,
                 "over_complexity": 18,
                 "over_length": 11,
                 "p90": 8
@@ -17631,46 +18019,46 @@
                 "component": "Python package",
                 "name": "_run_calc_held",
                 "path": "lib/edi/__main__.py",
-                "line": 1603
+                "line": 1631
               },
               {
                 "score": 17,
                 "component": "Python package",
                 "name": "run_magnetic",
                 "path": "lib/edi/__main__.py",
-                "line": 1161
+                "line": 1189
               },
               {
                 "score": 15,
                 "component": "Python package",
                 "name": "fit",
                 "path": "lib/edi/__init__.py",
-                "line": 703
+                "line": 716
               },
               {
                 "score": 15,
                 "component": "Python package",
                 "name": "_source_state",
                 "path": "lib/edi/__main__.py",
-                "line": 1491
+                "line": 1519
               },
               {
                 "score": 14,
                 "component": "Python package",
                 "name": "from_dict",
                 "path": "lib/edi/__init__.py",
-                "line": 1692
+                "line": 1705
               }
             ]
           },
           "python_docs": {
-            "covered": 105,
-            "total": 146
+            "covered": 106,
+            "total": 148
           },
           "generated_files": 1,
           "docs": {
-            "covered": 1156,
-            "total": 5988
+            "covered": 1177,
+            "total": 6032
           },
           "coverage_settings": {
             "coverage": {
@@ -17682,90 +18070,90 @@
               "line": 133
             }
           },
-          "crysta_pin": "08babb57ebb68947dddea5d9fded3ae1be1305c1",
+          "crysta_pin": "7339cea684a1791700c033ff3bfbdef4aea8cdbf",
           "known_failing": {
             "edi": {
-              "count": 5643,
+              "count": 4476,
               "next_expiry": "2027-01-15",
-              "came": 2,
-              "went": 657
+              "came": 5,
+              "went": 1827
             },
             "crysta": {
-              "count": 595,
+              "count": 129,
               "next_expiry": "2027-01-19",
-              "came": 0,
-              "went": 2640
+              "came": 4,
+              "went": 3110
             }
           },
-          "measurement_run": 51759975509,
+          "measurement_run": 51923393795,
           "checks": {
-            "Clang static analysis": "Failed",
+            "Clang static analysis": "Cancelled",
             "Ruff": "Passed",
             "Sanitizer tests": "Failed",
-            "Docs build": "Partial"
+            "Docs build": "Cancelled"
           },
-          "ci_url": "https://github.com/enhantica/edi/actions/runs/51720807126",
+          "ci_url": "https://github.com/enhantica/edi/actions/runs/51878808646",
           "coverage_sources": {
-            "coverage": "https://github.com/enhantica/quality/actions/runs/51759975509",
-            "python": "https://github.com/enhantica/quality/actions/runs/51759975509"
+            "coverage": "https://github.com/enhantica/quality/actions/runs/51923393795",
+            "python": "https://github.com/enhantica/quality/actions/runs/51923393795"
           },
           "coverage": {
-            "covered": 37453,
-            "total": 98928,
+            "covered": 39133,
+            "total": 100667,
             "files": [
               {
                 "name": "core/src/adapter.cpp",
-                "covered": 7587,
-                "total": 19083
+                "covered": 8046,
+                "total": 19545
               },
               {
                 "name": "core/src/fullprof_import.cpp",
                 "covered": 0,
-                "total": 4939
+                "total": 4952
               },
               {
                 "name": "core/src/io.cpp",
-                "covered": 5738,
-                "total": 9392
+                "covered": 5812,
+                "total": 9512
               },
               {
                 "name": "core/src/fit_sequence.cpp",
-                "covered": 3267,
-                "total": 5324
-              },
-              {
-                "name": "core/include/edi/edit.hpp",
-                "covered": 1351,
-                "total": 3245
+                "covered": 3403,
+                "total": 5528
               },
               {
                 "name": "core/src/fullprof_export.cpp",
                 "covered": 0,
-                "total": 1876
+                "total": 1970
+              },
+              {
+                "name": "core/include/edi/edit.hpp",
+                "covered": 1520,
+                "total": 3351
               },
               {
                 "name": "core/src/gpx_project.cpp",
                 "covered": 0,
-                "total": 1708
+                "total": 1767
               },
               {
                 "name": "core/src/instrument_file.cpp",
                 "covered": 6,
-                "total": 1695
-              },
-              {
-                "name": "core/src/gsas_export.cpp",
-                "covered": 0,
-                "total": 1595
+                "total": 1696
               },
               {
                 "name": "core/src/gsas_project.cpp",
                 "covered": 0,
-                "total": 1537
+                "total": 1651
+              },
+              {
+                "name": "core/src/gsas_export.cpp",
+                "covered": 0,
+                "total": 1608
               },
               {
                 "name": "core/src/history.cpp",
-                "covered": 286,
+                "covered": 366,
                 "total": 1802
               },
               {
@@ -17779,14 +18167,9 @@
                 "total": 1125
               },
               {
-                "name": "core/src/sharing.cpp",
-                "covered": 364,
-                "total": 1438
-              },
-              {
                 "name": "core/src/fullprof_irf.cpp",
                 "covered": 0,
-                "total": 991
+                "total": 992
               },
               {
                 "name": "core/src/gsas_exp_project.cpp",
@@ -17794,29 +18177,34 @@
                 "total": 864
               },
               {
+                "name": "core/src/report_model.cpp",
+                "covered": 825,
+                "total": 1667
+              },
+              {
                 "name": "core/src/linked_data.cpp",
                 "covered": 251,
                 "total": 1049
               },
               {
-                "name": "core/src/report_model.cpp",
-                "covered": 818,
-                "total": 1606
-              },
-              {
-                "name": "core/src/gsas_instrument.cpp",
-                "covered": 0,
-                "total": 748
+                "name": "core/src/project_archive.cpp",
+                "covered": 240,
+                "total": 1005
               },
               {
                 "name": "core/src/jana_project.cpp",
                 "covered": 0,
-                "total": 733
+                "total": 753
               },
               {
-                "name": "core/src/project_archive.cpp",
-                "covered": 240,
-                "total": 965
+                "name": "core/src/gsas_instrument.cpp",
+                "covered": 0,
+                "total": 750
+              },
+              {
+                "name": "core/src/maud_project.cpp",
+                "covered": 0,
+                "total": 738
               },
               {
                 "name": "core/src/topas_project.cpp",
@@ -17831,22 +18219,17 @@
               {
                 "name": "core/src/jana_export.cpp",
                 "covered": 0,
-                "total": 647
-              },
-              {
-                "name": "core/src/maud_project.cpp",
-                "covered": 0,
-                "total": 647
-              },
-              {
-                "name": "core/include/edi/model.hpp",
-                "covered": 2617,
-                "total": 3232
+                "total": 646
               },
               {
                 "name": "core/src/maud_export.cpp",
                 "covered": 0,
-                "total": 586
+                "total": 608
+              },
+              {
+                "name": "core/src/sharing.cpp",
+                "covered": 922,
+                "total": 1521
               },
               {
                 "name": "core/src/program_export.cpp",
@@ -17859,6 +18242,11 @@
                 "total": 1070
               },
               {
+                "name": "core/include/edi/model.hpp",
+                "covered": 2723,
+                "total": 3295
+              },
+              {
                 "name": "core/src/cryspy_project.cpp",
                 "covered": 0,
                 "total": 569
@@ -17867,11 +18255,11 @@
             "target": 80
           },
           "python": {
-            "covered": 1522,
-            "total": 2468,
+            "covered": 1546,
+            "total": 2530,
             "target": 80
           },
-          "coverage_url": "https://github.com/enhantica/quality/actions/runs/51759975509"
+          "coverage_url": "https://github.com/enhantica/quality/actions/runs/51923393795"
         }
       ]
     }
