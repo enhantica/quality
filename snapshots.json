@@ -4541,7 +4541,7 @@
         },
         {
           "sha": "9a7dca458405601cb9a92d4e3da6b8527e2cfc61",
-          "date": "2026-12-27T14:43:53.867903+00:00",
+          "date": "2026-12-27T15:39:51.646122+00:00",
           "static": {
             "mi": 28.40032559728125,
             "p90": 10,
@@ -4910,6 +4910,45 @@
               "target": 80,
               "line": 283
             }
+          },
+          "coverage": {
+            "covered": 96902,
+            "total": 119233,
+            "distribution": [
+              {
+                "files": 25,
+                "lines": 2432
+              },
+              {
+                "files": 54,
+                "lines": 43868
+              },
+              {
+                "files": 156,
+                "lines": 72933
+              }
+            ],
+            "target": 80
+          },
+          "python": {
+            "covered": 606,
+            "total": 702,
+            "target": 80
+          },
+          "measurement_run": 52124843859,
+          "checks_url": "https://github.com/enhantica/quality/actions/runs/52124843859",
+          "checks": {
+            "Clang static analysis": "Passed",
+            "Ruff": "Passed"
+          },
+          "checks_scope": {
+            "Clang static analysis": "Pinned SDK's Linux clang-tidy task",
+            "Ruff": "Pinned SDK's Ruff lint and format checks"
+          },
+          "coverage_url": "https://github.com/enhantica/quality/actions/runs/52124843859",
+          "coverage_sources": {
+            "coverage": "https://github.com/enhantica/quality/actions/runs/52124843859",
+            "python": "https://github.com/enhantica/quality/actions/runs/52124843859"
           }
         }
       ],
@@ -7191,6 +7230,45 @@
               "target": 80,
               "line": 283
             }
+          },
+          "coverage": {
+            "covered": 96902,
+            "total": 119233,
+            "distribution": [
+              {
+                "files": 25,
+                "lines": 2432
+              },
+              {
+                "files": 54,
+                "lines": 43868
+              },
+              {
+                "files": 156,
+                "lines": 72933
+              }
+            ],
+            "target": 80
+          },
+          "python": {
+            "covered": 606,
+            "total": 702,
+            "target": 80
+          },
+          "measurement_run": 52124843859,
+          "checks_url": "https://github.com/enhantica/quality/actions/runs/52124843859",
+          "checks": {
+            "Clang static analysis": "Passed",
+            "Ruff": "Passed"
+          },
+          "checks_scope": {
+            "Clang static analysis": "Pinned SDK's Linux clang-tidy task",
+            "Ruff": "Pinned SDK's Ruff lint and format checks"
+          },
+          "coverage_url": "https://github.com/enhantica/quality/actions/runs/52124843859",
+          "coverage_sources": {
+            "coverage": "https://github.com/enhantica/quality/actions/runs/52124843859",
+            "python": "https://github.com/enhantica/quality/actions/runs/52124843859"
           }
         },
         "e8759e78c75e921c59820be84d2a1e058b4d2187": {
@@ -7476,8 +7554,7 @@
         }
       },
       "pending_measurements": [
-        "57c175cb3d83833567aef9e93da1f8e437a6a9fd",
-        "d104ff7ff3beb9b17df0c94403086a91dfddde56"
+        "57c175cb3d83833567aef9e93da1f8e437a6a9fd"
       ]
     },
     "edi": {
@@ -13060,7 +13137,7 @@
         },
         {
           "sha": "e5a3178b29fdc5535a5df3017e55104ff2d28046",
-          "date": "2026-12-27T14:43:53.867903+00:00",
+          "date": "2026-12-27T15:39:51.646122+00:00",
           "static": {
             "mi": 27.322741738088553,
             "p90": 15,
