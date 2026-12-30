@@ -5039,7 +5039,7 @@
         },
         {
           "sha": "9a7dca458405601cb9a92d4e3da6b8527e2cfc61",
-          "date": "2026-12-30T09:36:41.836102+00:00",
+          "date": "2026-12-30T11:31:03.643703+00:00",
           "static": {
             "mi": 28.40032559728125,
             "p90": 10,
@@ -14395,7 +14395,7 @@
         },
         {
           "sha": "e5a3178b29fdc5535a5df3017e55104ff2d28046",
-          "date": "2026-12-30T09:36:41.836102+00:00",
+          "date": "2026-12-30T11:31:03.643703+00:00",
           "static": {
             "mi": 27.322741738088553,
             "p90": 15,
@@ -19717,7 +19717,10 @@
               "covered": 1249,
               "total": 6139
             },
-            "checks": {},
+            "checks": {
+              "Clang static analysis": "Passed",
+              "Ruff": "Passed"
+            },
             "ci_url": null,
             "coverage_settings": {
               "coverage": {
@@ -19739,7 +19742,178 @@
                 "count": 117,
                 "next_expiry": "2027-01-19"
               }
-            }
+            },
+            "coverage_sources": {
+              "coverage": "https://github.com/enhantica/quality/actions/runs/52722836182",
+              "python": "https://github.com/enhantica/quality/actions/runs/52722836182"
+            },
+            "coverage": {
+              "covered": 40405,
+              "total": 103259,
+              "files": [
+                {
+                  "name": "core/src/adapter.cpp",
+                  "covered": 8133,
+                  "total": 19705
+                },
+                {
+                  "name": "core/src/fullprof_import.cpp",
+                  "covered": 0,
+                  "total": 4954
+                },
+                {
+                  "name": "core/src/io.cpp",
+                  "covered": 5842,
+                  "total": 9545
+                },
+                {
+                  "name": "core/src/fit_sequence.cpp",
+                  "covered": 3882,
+                  "total": 6879
+                },
+                {
+                  "name": "core/src/fullprof_export.cpp",
+                  "covered": 0,
+                  "total": 1971
+                },
+                {
+                  "name": "core/include/edi/edit.hpp",
+                  "covered": 1522,
+                  "total": 3426
+                },
+                {
+                  "name": "core/src/gpx_project.cpp",
+                  "covered": 0,
+                  "total": 1768
+                },
+                {
+                  "name": "core/src/instrument_file.cpp",
+                  "covered": 6,
+                  "total": 1767
+                },
+                {
+                  "name": "core/src/gsas_project.cpp",
+                  "covered": 0,
+                  "total": 1651
+                },
+                {
+                  "name": "core/src/gsas_export.cpp",
+                  "covered": 0,
+                  "total": 1606
+                },
+                {
+                  "name": "core/src/history.cpp",
+                  "covered": 366,
+                  "total": 1802
+                },
+                {
+                  "name": "core/src/fit_job.cpp",
+                  "covered": 844,
+                  "total": 1986
+                },
+                {
+                  "name": "core/src/maud_instrument.cpp",
+                  "covered": 0,
+                  "total": 1125
+                },
+                {
+                  "name": "core/src/fullprof_irf.cpp",
+                  "covered": 0,
+                  "total": 992
+                },
+                {
+                  "name": "core/src/gsas_exp_project.cpp",
+                  "covered": 0,
+                  "total": 865
+                },
+                {
+                  "name": "core/src/project_archive.cpp",
+                  "covered": 240,
+                  "total": 1059
+                },
+                {
+                  "name": "core/src/report_model.cpp",
+                  "covered": 846,
+                  "total": 1654
+                },
+                {
+                  "name": "core/src/linked_data.cpp",
+                  "covered": 251,
+                  "total": 1050
+                },
+                {
+                  "name": "core/src/jana_project.cpp",
+                  "covered": 0,
+                  "total": 753
+                },
+                {
+                  "name": "core/src/gsas_instrument.cpp",
+                  "covered": 0,
+                  "total": 750
+                },
+                {
+                  "name": "core/src/maud_project.cpp",
+                  "covered": 0,
+                  "total": 738
+                },
+                {
+                  "name": "core/src/topas_project.cpp",
+                  "covered": 0,
+                  "total": 700
+                },
+                {
+                  "name": "core/src/research.cpp",
+                  "covered": 113,
+                  "total": 791
+                },
+                {
+                  "name": "core/src/jana_export.cpp",
+                  "covered": 0,
+                  "total": 646
+                },
+                {
+                  "name": "core/src/maud_export.cpp",
+                  "covered": 0,
+                  "total": 608
+                },
+                {
+                  "name": "core/src/sharing.cpp",
+                  "covered": 924,
+                  "total": 1521
+                },
+                {
+                  "name": "core/src/program_export.cpp",
+                  "covered": 50,
+                  "total": 627
+                },
+                {
+                  "name": "core/src/online_link.cpp",
+                  "covered": 497,
+                  "total": 1070
+                },
+                {
+                  "name": "core/src/cryspy_project.cpp",
+                  "covered": 0,
+                  "total": 569
+                },
+                {
+                  "name": "core/src/scan_views.cpp",
+                  "covered": 19,
+                  "total": 583
+                }
+              ],
+              "target": 80
+            },
+            "python": {
+              "covered": 1572,
+              "total": 2564,
+              "target": 80
+            },
+            "checks_scope": {
+              "Clang static analysis": "Linux core, CLI, and bindings compilation database"
+            },
+            "checks_url": "https://github.com/enhantica/quality/actions/runs/52722836182",
+            "coverage_url": "https://github.com/enhantica/quality/actions/runs/52722836182"
           }
         }
       ],
@@ -20172,7 +20346,14 @@
               "came": 2,
               "went": 3120
             }
-          }
+          },
+          "checks": {
+            "Clang static analysis": "Cancelled",
+            "Ruff": "Passed",
+            "Sanitizer tests": "Cancelled",
+            "Docs build": "Cancelled"
+          },
+          "ci_url": "https://github.com/enhantica/edi/actions/runs/52721682378"
         }
       ]
     }
