@@ -5368,6 +5368,148 @@
             "total": 674,
             "target": 80
           }
+        },
+        {
+          "sha": "31831bc06682a7f410a50f479d684c56df6621b9",
+          "date": "2026-12-31T15:33:42.737318+00:00",
+          "static": {
+            "mi": 27.72010429375262,
+            "p90": 11,
+            "p90_cognitive": 15,
+            "p90_length": 38,
+            "p90_arguments": 4,
+            "p90_exits": 3,
+            "files": 328,
+            "functions": 6994,
+            "logical": 69852,
+            "documentation_lines": 2292,
+            "components": [
+              {
+                "name": "Engine",
+                "lines": 118456,
+                "files": 205,
+                "functions": 5469,
+                "over_complexity": 709,
+                "over_length": 425,
+                "p90": 13
+              },
+              {
+                "name": "Public headers",
+                "lines": 12553,
+                "files": 105,
+                "functions": 1271,
+                "over_complexity": 8,
+                "over_length": 5,
+                "p90": 2
+              },
+              {
+                "name": "Bindings",
+                "lines": 6948,
+                "files": 17,
+                "functions": 211,
+                "over_complexity": 8,
+                "over_length": 11,
+                "p90": 5
+              },
+              {
+                "name": "Native CLI",
+                "lines": 1260,
+                "files": 1,
+                "functions": 43,
+                "over_complexity": 8,
+                "over_length": 5,
+                "p90": 16
+              }
+            ],
+            "hotspots": [
+              {
+                "score": 293,
+                "component": "Bindings",
+                "name": "Function in Bindings"
+              },
+              {
+                "score": 282,
+                "component": "Engine",
+                "name": "Function in Engine"
+              },
+              {
+                "score": 263,
+                "component": "Engine",
+                "name": "Function in Engine"
+              },
+              {
+                "score": 244,
+                "component": "Engine",
+                "name": "Function in Engine"
+              },
+              {
+                "score": 236,
+                "component": "Engine",
+                "name": "Function in Engine"
+              },
+              {
+                "score": 102,
+                "component": "Engine",
+                "name": "Function in Engine"
+              }
+            ]
+          },
+          "python_static": {
+            "mi": 45.85406754166799,
+            "p90": 6,
+            "p90_cognitive": 9,
+            "p90_length": 15,
+            "p90_arguments": 0,
+            "p90_exits": 2,
+            "files": 2,
+            "functions": 2,
+            "logical": 61,
+            "documentation_lines": 41,
+            "components": [
+              {
+                "name": "Python bootstrap",
+                "lines": 81,
+                "files": 2,
+                "functions": 2,
+                "over_complexity": 0,
+                "over_length": 0,
+                "p90": 6
+              }
+            ],
+            "hotspots": [
+              {
+                "score": 6,
+                "component": "Python bootstrap",
+                "name": "Function in Python bootstrap"
+              },
+              {
+                "score": 3,
+                "component": "Python bootstrap",
+                "name": "Function in Python bootstrap"
+              }
+            ]
+          },
+          "python_docs": {
+            "covered": 2,
+            "total": 2
+          },
+          "generated_files": 0,
+          "docs": {
+            "covered": 815,
+            "total": 4833
+          },
+          "checks": {},
+          "ci_url": null,
+          "coverage_settings": {
+            "coverage": {
+              "target": 80,
+              "line": 282
+            },
+            "python": {
+              "target": 80,
+              "line": 283
+            }
+          }
         }
       ],
       "dev": [
@@ -6144,6 +6286,148 @@
           "coverage_sources": {
             "coverage": "https://github.com/enhantica/quality/actions/runs/52353428716",
             "python": "https://github.com/enhantica/quality/actions/runs/52353428716"
+          }
+        },
+        "31831bc06682a7f410a50f479d684c56df6621b9": {
+          "sha": "31831bc06682a7f410a50f479d684c56df6621b9",
+          "date": "2026-12-31T15:33:54.767477+00:00",
+          "static": {
+            "mi": 27.72010429375262,
+            "p90": 11,
+            "p90_cognitive": 15,
+            "p90_length": 38,
+            "p90_arguments": 4,
+            "p90_exits": 3,
+            "files": 328,
+            "functions": 6994,
+            "logical": 69852,
+            "documentation_lines": 2292,
+            "components": [
+              {
+                "name": "Engine",
+                "lines": 118456,
+                "files": 205,
+                "functions": 5469,
+                "over_complexity": 709,
+                "over_length": 425,
+                "p90": 13
+              },
+              {
+                "name": "Public headers",
+                "lines": 12553,
+                "files": 105,
+                "functions": 1271,
+                "over_complexity": 8,
+                "over_length": 5,
+                "p90": 2
+              },
+              {
+                "name": "Bindings",
+                "lines": 6948,
+                "files": 17,
+                "functions": 211,
+                "over_complexity": 8,
+                "over_length": 11,
+                "p90": 5
+              },
+              {
+                "name": "Native CLI",
+                "lines": 1260,
+                "files": 1,
+                "functions": 43,
+                "over_complexity": 8,
+                "over_length": 5,
+                "p90": 16
+              }
+            ],
+            "hotspots": [
+              {
+                "score": 293,
+                "component": "Bindings",
+                "name": "Function in Bindings"
+              },
+              {
+                "score": 282,
+                "component": "Engine",
+                "name": "Function in Engine"
+              },
+              {
+                "score": 263,
+                "component": "Engine",
+                "name": "Function in Engine"
+              },
+              {
+                "score": 244,
+                "component": "Engine",
+                "name": "Function in Engine"
+              },
+              {
+                "score": 236,
+                "component": "Engine",
+                "name": "Function in Engine"
+              },
+              {
+                "score": 102,
+                "component": "Engine",
+                "name": "Function in Engine"
+              }
+            ]
+          },
+          "python_static": {
+            "mi": 45.85406754166799,
+            "p90": 6,
+            "p90_cognitive": 9,
+            "p90_length": 15,
+            "p90_arguments": 0,
+            "p90_exits": 2,
+            "files": 2,
+            "functions": 2,
+            "logical": 61,
+            "documentation_lines": 41,
+            "components": [
+              {
+                "name": "Python bootstrap",
+                "lines": 81,
+                "files": 2,
+                "functions": 2,
+                "over_complexity": 0,
+                "over_length": 0,
+                "p90": 6
+              }
+            ],
+            "hotspots": [
+              {
+                "score": 6,
+                "component": "Python bootstrap",
+                "name": "Function in Python bootstrap"
+              },
+              {
+                "score": 3,
+                "component": "Python bootstrap",
+                "name": "Function in Python bootstrap"
+              }
+            ]
+          },
+          "python_docs": {
+            "covered": 2,
+            "total": 2
+          },
+          "generated_files": 0,
+          "docs": {
+            "covered": 815,
+            "total": 4833
+          },
+          "checks": {},
+          "ci_url": null,
+          "coverage_settings": {
+            "coverage": {
+              "target": 80,
+              "line": 282
+            },
+            "python": {
+              "target": 80,
+              "line": 283
+            }
           }
         },
         "4b418f93622ad41bc2fba26ff5f8f531ed9ed884": {
@@ -8287,6 +8571,7 @@
         }
       },
       "pending_measurements": [
+        "31831bc06682a7f410a50f479d684c56df6621b9",
         "57c175cb3d83833567aef9e93da1f8e437a6a9fd"
       ]
     },
@@ -15057,6 +15342,221 @@
             "Clang static analysis": "Linux core, CLI, and bindings compilation database"
           },
           "checks_url": "https://github.com/enhantica/quality/actions/runs/51539268454"
+        },
+        {
+          "sha": "b75a9cf30cc057526469c53ff1d39e499eaf1438",
+          "date": "2026-12-31T15:33:42.737318+00:00",
+          "static": {
+            "mi": 26.95659411336653,
+            "p90": 15,
+            "p90_cognitive": 19,
+            "p90_length": 33,
+            "p90_arguments": 4,
+            "p90_exits": 4,
+            "files": 463,
+            "functions": 14652,
+            "logical": 174345,
+            "documentation_lines": 3447,
+            "components": [
+              {
+                "name": "Desktop app",
+                "lines": 132966,
+                "files": 242,
+                "functions": 7982,
+                "over_complexity": 1385,
+                "over_length": 378,
+                "p90": 17
+              },
+              {
+                "name": "Core & headers",
+                "lines": 109516,
+                "files": 208,
+                "functions": 6344,
+                "over_complexity": 950,
+                "over_length": 362,
+                "p90": 14
+              },
+              {
+                "name": "Bindings",
+                "lines": 7630,
+                "files": 4,
+                "functions": 200,
+                "over_complexity": 12,
+                "over_length": 6,
+                "p90": 7
+              },
+              {
+                "name": "Native CLI",
+                "lines": 1196,
+                "files": 5,
+                "functions": 43,
+                "over_complexity": 13,
+                "over_length": 7,
+                "p90": 26
+              },
+              {
+                "name": "Assistant native",
+                "lines": 1142,
+                "files": 4,
+                "functions": 83,
+                "over_complexity": 14,
+                "over_length": 4,
+                "p90": 16
+              }
+            ],
+            "hotspots": [
+              {
+                "score": 677,
+                "component": "Desktop app",
+                "name": "DemoDriver::check_layout",
+                "path": "app/src/demo_driver.cpp",
+                "line": 9305
+              },
+              {
+                "score": 606,
+                "component": "Desktop app",
+                "name": "DemoDriver::perform",
+                "path": "app/src/demo_driver.cpp",
+                "line": 6917
+              },
+              {
+                "score": 395,
+                "component": "Desktop app",
+                "name": "DemoDriver::next_action",
+                "path": "app/src/demo_driver.cpp",
+                "line": 5122
+              },
+              {
+                "score": 391,
+                "component": "Desktop app",
+                "name": "DemoDriver::DemoDriver",
+                "path": "app/src/demo_driver.cpp",
+                "line": 192
+              },
+              {
+                "score": 390,
+                "component": "Bindings",
+                "name": "NB_MODULE",
+                "path": "lib/src/bindings.cpp",
+                "line": 3274
+              },
+              {
+                "score": 296,
+                "component": "Core & headers",
+                "name": "FitSequenceRun::State::fit_group",
+                "path": "core/src/fit_sequence.cpp",
+                "line": 4392
+              }
+            ]
+          },
+          "python_static": {
+            "mi": 12.691412966687626,
+            "p90": 8,
+            "p90_cognitive": 10,
+            "p90_length": 26,
+            "p90_arguments": 4,
+            "p90_exits": 3,
+            "files": 8,
+            "functions": 306,
+            "logical": 2334,
+            "documentation_lines": 1011,
+            "components": [
+              {
+                "name": "Python package",
+                "lines": 4259,
+                "files": 7,
+                "functions": 306,
+                "over_complexity": 18,
+                "over_length": 11,
+                "p90": 8
+              },
+              {
+                "name": "Python import alias",
+                "lines": 3,
+                "files": 1,
+                "functions": 0,
+                "over_complexity": 0,
+                "over_length": 0,
+                "p90": null
+              }
+            ],
+            "hotspots": [
+              {
+                "score": 20,
+                "component": "Python package",
+                "name": "assert_patterns_agree",
+                "path": "lib/edi/verification.py",
+                "line": 959
+              },
+              {
+                "score": 19,
+                "component": "Python package",
+                "name": "_run_calc_held",
+                "path": "lib/edi/__main__.py",
+                "line": 1680
+              },
+              {
+                "score": 17,
+                "component": "Python package",
+                "name": "run_magnetic",
+                "path": "lib/edi/__main__.py",
+                "line": 1238
+              },
+              {
+                "score": 15,
+                "component": "Python package",
+                "name": "fit",
+                "path": "lib/edi/__init__.py",
+                "line": 716
+              },
+              {
+                "score": 15,
+                "component": "Python package",
+                "name": "_source_state",
+                "path": "lib/edi/__main__.py",
+                "line": 1568
+              },
+              {
+                "score": 14,
+                "component": "Python package",
+                "name": "from_dict",
+                "path": "lib/edi/__init__.py",
+                "line": 1705
+              }
+            ]
+          },
+          "python_docs": {
+            "covered": 106,
+            "total": 148
+          },
+          "generated_files": 1,
+          "docs": {
+            "covered": 1283,
+            "total": 6190
+          },
+          "checks": {},
+          "ci_url": null,
+          "coverage_settings": {
+            "coverage": {
+              "target": 80,
+              "line": 138
+            },
+            "python": {
+              "target": 80,
+              "line": 133
+            }
+          },
+          "crysta_pin": "31831bc06682a7f410a50f479d684c56df6621b9",
+          "known_failing": {
+            "edi": {
+              "count": 3008,
+              "next_expiry": "2027-01-15"
+            },
+            "crysta": {
+              "count": 117,
+              "next_expiry": "2027-01-19"
+            }
+          }
         }
       ],
       "releases": [
