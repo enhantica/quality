@@ -5371,7 +5371,7 @@
         },
         {
           "sha": "31831bc06682a7f410a50f479d684c56df6621b9",
-          "date": "2026-12-31T15:33:42.737318+00:00",
+          "date": "2026-12-31T16:16:20.421972+00:00",
           "static": {
             "mi": 27.72010429375262,
             "p90": 11,
@@ -5498,7 +5498,10 @@
             "covered": 815,
             "total": 4833
           },
-          "checks": {},
+          "checks": {
+            "Clang static analysis": "Passed",
+            "Ruff": "Passed"
+          },
           "ci_url": null,
           "coverage_settings": {
             "coverage": {
@@ -5509,6 +5512,41 @@
               "target": 80,
               "line": 283
             }
+          },
+          "coverage": {
+            "covered": 97292,
+            "total": 119675,
+            "distribution": [
+              {
+                "files": 26,
+                "lines": 2434
+              },
+              {
+                "files": 53,
+                "lines": 43676
+              },
+              {
+                "files": 159,
+                "lines": 73565
+              }
+            ],
+            "target": 80
+          },
+          "python": {
+            "covered": 606,
+            "total": 702,
+            "target": 80
+          },
+          "measurement_run": 52991623585,
+          "checks_url": "https://github.com/enhantica/quality/actions/runs/52991623585",
+          "checks_scope": {
+            "Clang static analysis": "Pinned SDK's Linux clang-tidy task",
+            "Ruff": "Pinned SDK's Ruff lint and format checks"
+          },
+          "coverage_url": "https://github.com/enhantica/quality/actions/runs/52991623585",
+          "coverage_sources": {
+            "coverage": "https://github.com/enhantica/quality/actions/runs/52991623585",
+            "python": "https://github.com/enhantica/quality/actions/runs/52991623585"
           }
         }
       ],
@@ -6417,7 +6455,10 @@
             "covered": 815,
             "total": 4833
           },
-          "checks": {},
+          "checks": {
+            "Clang static analysis": "Passed",
+            "Ruff": "Passed"
+          },
           "ci_url": null,
           "coverage_settings": {
             "coverage": {
@@ -6428,6 +6469,41 @@
               "target": 80,
               "line": 283
             }
+          },
+          "coverage": {
+            "covered": 97292,
+            "total": 119675,
+            "distribution": [
+              {
+                "files": 26,
+                "lines": 2434
+              },
+              {
+                "files": 53,
+                "lines": 43676
+              },
+              {
+                "files": 159,
+                "lines": 73565
+              }
+            ],
+            "target": 80
+          },
+          "python": {
+            "covered": 606,
+            "total": 702,
+            "target": 80
+          },
+          "measurement_run": 52991623585,
+          "checks_url": "https://github.com/enhantica/quality/actions/runs/52991623585",
+          "checks_scope": {
+            "Clang static analysis": "Pinned SDK's Linux clang-tidy task",
+            "Ruff": "Pinned SDK's Ruff lint and format checks"
+          },
+          "coverage_url": "https://github.com/enhantica/quality/actions/runs/52991623585",
+          "coverage_sources": {
+            "coverage": "https://github.com/enhantica/quality/actions/runs/52991623585",
+            "python": "https://github.com/enhantica/quality/actions/runs/52991623585"
           }
         },
         "4b418f93622ad41bc2fba26ff5f8f531ed9ed884": {
@@ -8571,7 +8647,6 @@
         }
       },
       "pending_measurements": [
-        "31831bc06682a7f410a50f479d684c56df6621b9",
         "57c175cb3d83833567aef9e93da1f8e437a6a9fd"
       ]
     },
@@ -15345,7 +15420,7 @@
         },
         {
           "sha": "b75a9cf30cc057526469c53ff1d39e499eaf1438",
-          "date": "2026-12-31T15:33:42.737318+00:00",
+          "date": "2026-12-31T16:16:20.421972+00:00",
           "static": {
             "mi": 26.95659411336653,
             "p90": 15,
