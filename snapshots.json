@@ -5908,169 +5908,10 @@
             "coverage": "https://github.com/enhantica/quality/actions/runs/52991623585",
             "python": "https://github.com/enhantica/quality/actions/runs/52991623585"
           }
-        }
-      ],
-      "dev": [
-        {
-          "date": "2026-12-22T23:59:59+01:00"
-        },
-        {
-          "date": "2026-12-23T23:59:59+01:00"
-        },
-        {
-          "sha": "12c3ab64d7b9df1eeda515cfe5ca30e9c08aec3e",
-          "date": "2026-12-24T17:39:18.972516+00:00",
-          "docs": {
-            "covered": 749,
-            "total": 4505
-          },
-          "static": {
-            "mi": 28.461976261562377,
-            "p90": 10,
-            "files": 313,
-            "functions": 5947
-          },
-          "python_static": {
-            "files": 2,
-            "functions": 2
-          }
-        },
-        {
-          "sha": "08babb57ebb68947dddea5d9fded3ae1be1305c1",
-          "date": "2026-12-25T09:29:36.677514+00:00",
-          "measurement_run": 51803444446,
-          "coverage": {
-            "covered": 91410,
-            "total": 112542
-          },
-          "docs": {
-            "covered": 799,
-            "total": 4735
-          },
-          "static": {
-            "mi": 28.325640734997478,
-            "p90": 11,
-            "files": 318,
-            "functions": 6633
-          },
-          "python_static": {
-            "files": 2,
-            "functions": 2
-          }
-        },
-        {
-          "sha": "7339cea684a1791700c033ff3bfbdef4aea8cdbf",
-          "date": "2026-12-26T09:16:38.886635+00:00",
-          "docs": {
-            "covered": 811,
-            "total": 4828
-          },
-          "static": {
-            "mi": 27.72010429375262,
-            "p90": 11,
-            "files": 326,
-            "functions": 6971
-          },
-          "python_static": {
-            "files": 2,
-            "functions": 2
-          }
-        },
-        {
-          "sha": "d104ff7ff3beb9b17df0c94403086a91dfddde56",
-          "date": "2026-12-27T09:20:18.123746+00:00",
-          "measurement_run": 52124843859,
-          "coverage": {
-            "covered": 96902,
-            "total": 119233
-          },
-          "docs": {
-            "covered": 811,
-            "total": 4828
-          },
-          "static": {
-            "mi": 27.72010429375262,
-            "p90": 11,
-            "files": 326,
-            "functions": 6974
-          },
-          "python_static": {
-            "files": 2,
-            "functions": 2
-          }
-        },
-        {
-          "sha": "2f5fbbb268c5b8c107dd03dd9259ade3d348b6dd",
-          "date": "2026-12-28T18:00:27.583571+00:00",
-          "measurement_run": 52353428716,
-          "coverage": {
-            "covered": 97288,
-            "total": 119617
-          },
-          "docs": {
-            "covered": 814,
-            "total": 4832
-          },
-          "static": {
-            "mi": 27.710321807144293,
-            "p90": 11,
-            "files": 327,
-            "functions": 6982
-          },
-          "python_static": {
-            "files": 2,
-            "functions": 2
-          }
-        },
-        {
-          "sha": "2f5fbbb268c5b8c107dd03dd9259ade3d348b6dd",
-          "date": "2026-12-30T18:11:48.775344+00:00",
-          "measurement_run": 52353428716,
-          "coverage": {
-            "covered": 97288,
-            "total": 119617
-          },
-          "docs": {
-            "covered": 814,
-            "total": 4832
-          },
-          "static": {
-            "mi": 27.710321807144293,
-            "p90": 11,
-            "files": 327,
-            "functions": 6982
-          },
-          "python_static": {
-            "files": 2,
-            "functions": 2
-          }
-        },
-        {
-          "sha": "2f5fbbb268c5b8c107dd03dd9259ade3d348b6dd",
-          "date": "2026-12-31T10:08:18.020641+00:00",
-          "measurement_run": 52353428716,
-          "coverage": {
-            "covered": 97288,
-            "total": 119617
-          },
-          "docs": {
-            "covered": 814,
-            "total": 4832
-          },
-          "static": {
-            "mi": 27.710321807144293,
-            "p90": 11,
-            "files": 327,
-            "functions": 6982
-          },
-          "python_static": {
-            "files": 2,
-            "functions": 2
-          }
         },
         {
           "sha": "31831bc06682a7f410a50f479d684c56df6621b9",
-          "date": "2027-01-01T10:16:24.259368+00:00",
+          "date": "2027-01-02T14:43:45.709877+00:00",
           "static": {
             "mi": 27.72010429375262,
             "p90": 11,
@@ -6246,6 +6087,328 @@
           "coverage_sources": {
             "coverage": "https://github.com/enhantica/quality/actions/runs/52991623585",
             "python": "https://github.com/enhantica/quality/actions/runs/52991623585"
+          }
+        }
+      ],
+      "dev": [
+        {
+          "date": "2026-12-22T23:59:59+01:00"
+        },
+        {
+          "date": "2026-12-23T23:59:59+01:00"
+        },
+        {
+          "sha": "12c3ab64d7b9df1eeda515cfe5ca30e9c08aec3e",
+          "date": "2026-12-24T17:39:18.972516+00:00",
+          "docs": {
+            "covered": 749,
+            "total": 4505
+          },
+          "static": {
+            "mi": 28.461976261562377,
+            "p90": 10,
+            "files": 313,
+            "functions": 5947
+          },
+          "python_static": {
+            "files": 2,
+            "functions": 2
+          }
+        },
+        {
+          "sha": "08babb57ebb68947dddea5d9fded3ae1be1305c1",
+          "date": "2026-12-25T09:29:36.677514+00:00",
+          "measurement_run": 51803444446,
+          "coverage": {
+            "covered": 91410,
+            "total": 112542
+          },
+          "docs": {
+            "covered": 799,
+            "total": 4735
+          },
+          "static": {
+            "mi": 28.325640734997478,
+            "p90": 11,
+            "files": 318,
+            "functions": 6633
+          },
+          "python_static": {
+            "files": 2,
+            "functions": 2
+          }
+        },
+        {
+          "sha": "7339cea684a1791700c033ff3bfbdef4aea8cdbf",
+          "date": "2026-12-26T09:16:38.886635+00:00",
+          "docs": {
+            "covered": 811,
+            "total": 4828
+          },
+          "static": {
+            "mi": 27.72010429375262,
+            "p90": 11,
+            "files": 326,
+            "functions": 6971
+          },
+          "python_static": {
+            "files": 2,
+            "functions": 2
+          }
+        },
+        {
+          "sha": "d104ff7ff3beb9b17df0c94403086a91dfddde56",
+          "date": "2026-12-27T09:20:18.123746+00:00",
+          "measurement_run": 52124843859,
+          "coverage": {
+            "covered": 96902,
+            "total": 119233
+          },
+          "docs": {
+            "covered": 811,
+            "total": 4828
+          },
+          "static": {
+            "mi": 27.72010429375262,
+            "p90": 11,
+            "files": 326,
+            "functions": 6974
+          },
+          "python_static": {
+            "files": 2,
+            "functions": 2
+          }
+        },
+        {
+          "sha": "2f5fbbb268c5b8c107dd03dd9259ade3d348b6dd",
+          "date": "2026-12-28T18:00:27.583571+00:00",
+          "measurement_run": 52353428716,
+          "coverage": {
+            "covered": 97288,
+            "total": 119617
+          },
+          "docs": {
+            "covered": 814,
+            "total": 4832
+          },
+          "static": {
+            "mi": 27.710321807144293,
+            "p90": 11,
+            "files": 327,
+            "functions": 6982
+          },
+          "python_static": {
+            "files": 2,
+            "functions": 2
+          }
+        },
+        {
+          "sha": "2f5fbbb268c5b8c107dd03dd9259ade3d348b6dd",
+          "date": "2026-12-30T18:11:48.775344+00:00",
+          "measurement_run": 52353428716,
+          "coverage": {
+            "covered": 97288,
+            "total": 119617
+          },
+          "docs": {
+            "covered": 814,
+            "total": 4832
+          },
+          "static": {
+            "mi": 27.710321807144293,
+            "p90": 11,
+            "files": 327,
+            "functions": 6982
+          },
+          "python_static": {
+            "files": 2,
+            "functions": 2
+          }
+        },
+        {
+          "sha": "2f5fbbb268c5b8c107dd03dd9259ade3d348b6dd",
+          "date": "2026-12-31T10:08:18.020641+00:00",
+          "measurement_run": 52353428716,
+          "coverage": {
+            "covered": 97288,
+            "total": 119617
+          },
+          "docs": {
+            "covered": 814,
+            "total": 4832
+          },
+          "static": {
+            "mi": 27.710321807144293,
+            "p90": 11,
+            "files": 327,
+            "functions": 6982
+          },
+          "python_static": {
+            "files": 2,
+            "functions": 2
+          }
+        },
+        {
+          "sha": "31831bc06682a7f410a50f479d684c56df6621b9",
+          "date": "2027-01-01T10:16:24.259368+00:00",
+          "measurement_run": 52991623585,
+          "coverage": {
+            "covered": 97292,
+            "total": 119675
+          },
+          "docs": {
+            "covered": 815,
+            "total": 4833
+          },
+          "static": {
+            "mi": 27.72010429375262,
+            "p90": 11,
+            "files": 328,
+            "functions": 6994
+          },
+          "python_static": {
+            "files": 2,
+            "functions": 2
+          }
+        },
+        {
+          "sha": "51a2bad668907ce20b7b3e29c2a7cbcc1409f5ff",
+          "date": "2027-01-02T14:43:58.393807+00:00",
+          "static": {
+            "mi": 27.86024150613734,
+            "p90": 11,
+            "p90_cognitive": 15,
+            "p90_length": 38,
+            "p90_arguments": 4,
+            "p90_exits": 3,
+            "files": 337,
+            "functions": 7196,
+            "logical": 71515,
+            "documentation_lines": 2375,
+            "components": [
+              {
+                "name": "Engine",
+                "lines": 121503,
+                "files": 212,
+                "functions": 5660,
+                "over_complexity": 733,
+                "over_length": 430,
+                "p90": 13
+              },
+              {
+                "name": "Public headers",
+                "lines": 12737,
+                "files": 107,
+                "functions": 1282,
+                "over_complexity": 8,
+                "over_length": 5,
+                "p90": 2
+              },
+              {
+                "name": "Bindings",
+                "lines": 6955,
+                "files": 17,
+                "functions": 211,
+                "over_complexity": 8,
+                "over_length": 11,
+                "p90": 5
+              },
+              {
+                "name": "Native CLI",
+                "lines": 1280,
+                "files": 1,
+                "functions": 43,
+                "over_complexity": 8,
+                "over_length": 5,
+                "p90": 16
+              }
+            ],
+            "hotspots": [
+              {
+                "score": 293,
+                "component": "Bindings",
+                "name": "Function in Bindings"
+              },
+              {
+                "score": 282,
+                "component": "Engine",
+                "name": "Function in Engine"
+              },
+              {
+                "score": 275,
+                "component": "Engine",
+                "name": "Function in Engine"
+              },
+              {
+                "score": 252,
+                "component": "Engine",
+                "name": "Function in Engine"
+              },
+              {
+                "score": 237,
+                "component": "Engine",
+                "name": "Function in Engine"
+              },
+              {
+                "score": 102,
+                "component": "Engine",
+                "name": "Function in Engine"
+              }
+            ]
+          },
+          "python_static": {
+            "mi": 45.85406754166799,
+            "p90": 6,
+            "p90_cognitive": 9,
+            "p90_length": 15,
+            "p90_arguments": 0,
+            "p90_exits": 2,
+            "files": 2,
+            "functions": 2,
+            "logical": 61,
+            "documentation_lines": 41,
+            "components": [
+              {
+                "name": "Python bootstrap",
+                "lines": 81,
+                "files": 2,
+                "functions": 2,
+                "over_complexity": 0,
+                "over_length": 0,
+                "p90": 6
+              }
+            ],
+            "hotspots": [
+              {
+                "score": 6,
+                "component": "Python bootstrap",
+                "name": "Function in Python bootstrap"
+              },
+              {
+                "score": 3,
+                "component": "Python bootstrap",
+                "name": "Function in Python bootstrap"
+              }
+            ]
+          },
+          "python_docs": {
+            "covered": 2,
+            "total": 2
+          },
+          "generated_files": 0,
+          "docs": {
+            "covered": 840,
+            "total": 4929
+          },
+          "coverage_settings": {
+            "coverage": {
+              "target": 80,
+              "line": 282
+            },
+            "python": {
+              "target": 80,
+              "line": 283
+            }
           }
         }
       ],
@@ -7053,6 +7216,146 @@
           "coverage_sources": {
             "coverage": "https://github.com/enhantica/quality/actions/runs/45944307438",
             "python": "https://github.com/enhantica/quality/actions/runs/45944307438"
+          }
+        },
+        "51a2bad668907ce20b7b3e29c2a7cbcc1409f5ff": {
+          "sha": "51a2bad668907ce20b7b3e29c2a7cbcc1409f5ff",
+          "date": "2027-01-02T14:44:07.209043+00:00",
+          "static": {
+            "mi": 27.86024150613734,
+            "p90": 11,
+            "p90_cognitive": 15,
+            "p90_length": 38,
+            "p90_arguments": 4,
+            "p90_exits": 3,
+            "files": 337,
+            "functions": 7196,
+            "logical": 71515,
+            "documentation_lines": 2375,
+            "components": [
+              {
+                "name": "Engine",
+                "lines": 121503,
+                "files": 212,
+                "functions": 5660,
+                "over_complexity": 733,
+                "over_length": 430,
+                "p90": 13
+              },
+              {
+                "name": "Public headers",
+                "lines": 12737,
+                "files": 107,
+                "functions": 1282,
+                "over_complexity": 8,
+                "over_length": 5,
+                "p90": 2
+              },
+              {
+                "name": "Bindings",
+                "lines": 6955,
+                "files": 17,
+                "functions": 211,
+                "over_complexity": 8,
+                "over_length": 11,
+                "p90": 5
+              },
+              {
+                "name": "Native CLI",
+                "lines": 1280,
+                "files": 1,
+                "functions": 43,
+                "over_complexity": 8,
+                "over_length": 5,
+                "p90": 16
+              }
+            ],
+            "hotspots": [
+              {
+                "score": 293,
+                "component": "Bindings",
+                "name": "Function in Bindings"
+              },
+              {
+                "score": 282,
+                "component": "Engine",
+                "name": "Function in Engine"
+              },
+              {
+                "score": 275,
+                "component": "Engine",
+                "name": "Function in Engine"
+              },
+              {
+                "score": 252,
+                "component": "Engine",
+                "name": "Function in Engine"
+              },
+              {
+                "score": 237,
+                "component": "Engine",
+                "name": "Function in Engine"
+              },
+              {
+                "score": 102,
+                "component": "Engine",
+                "name": "Function in Engine"
+              }
+            ]
+          },
+          "python_static": {
+            "mi": 45.85406754166799,
+            "p90": 6,
+            "p90_cognitive": 9,
+            "p90_length": 15,
+            "p90_arguments": 0,
+            "p90_exits": 2,
+            "files": 2,
+            "functions": 2,
+            "logical": 61,
+            "documentation_lines": 41,
+            "components": [
+              {
+                "name": "Python bootstrap",
+                "lines": 81,
+                "files": 2,
+                "functions": 2,
+                "over_complexity": 0,
+                "over_length": 0,
+                "p90": 6
+              }
+            ],
+            "hotspots": [
+              {
+                "score": 6,
+                "component": "Python bootstrap",
+                "name": "Function in Python bootstrap"
+              },
+              {
+                "score": 3,
+                "component": "Python bootstrap",
+                "name": "Function in Python bootstrap"
+              }
+            ]
+          },
+          "python_docs": {
+            "covered": 2,
+            "total": 2
+          },
+          "generated_files": 0,
+          "docs": {
+            "covered": 840,
+            "total": 4929
+          },
+          "coverage_settings": {
+            "coverage": {
+              "target": 80,
+              "line": 282
+            },
+            "python": {
+              "target": 80,
+              "line": 283
+            }
           }
         },
         "529a7f3c82dffac07bfd57a11b08dc0cadff924f": {
@@ -9031,6 +9334,7 @@
         }
       },
       "pending_measurements": [
+        "51a2bad668907ce20b7b3e29c2a7cbcc1409f5ff",
         "57c175cb3d83833567aef9e93da1f8e437a6a9fd"
       ]
     },
@@ -16446,6 +16750,221 @@
               "next_expiry": "2027-01-19"
             }
           }
+        },
+        {
+          "sha": "665467f0d61979f19f0c3aa28c3df231561687f2",
+          "date": "2027-01-02T14:43:45.709877+00:00",
+          "static": {
+            "mi": 26.95659411336653,
+            "p90": 15,
+            "p90_cognitive": 19,
+            "p90_length": 33,
+            "p90_arguments": 4,
+            "p90_exits": 4,
+            "files": 463,
+            "functions": 14653,
+            "logical": 174352,
+            "documentation_lines": 3447,
+            "components": [
+              {
+                "name": "Desktop app",
+                "lines": 132966,
+                "files": 242,
+                "functions": 7982,
+                "over_complexity": 1385,
+                "over_length": 378,
+                "p90": 17
+              },
+              {
+                "name": "Core & headers",
+                "lines": 109524,
+                "files": 208,
+                "functions": 6345,
+                "over_complexity": 951,
+                "over_length": 362,
+                "p90": 14
+              },
+              {
+                "name": "Bindings",
+                "lines": 7630,
+                "files": 4,
+                "functions": 200,
+                "over_complexity": 12,
+                "over_length": 6,
+                "p90": 7
+              },
+              {
+                "name": "Native CLI",
+                "lines": 1196,
+                "files": 5,
+                "functions": 43,
+                "over_complexity": 13,
+                "over_length": 7,
+                "p90": 26
+              },
+              {
+                "name": "Assistant native",
+                "lines": 1142,
+                "files": 4,
+                "functions": 83,
+                "over_complexity": 14,
+                "over_length": 4,
+                "p90": 16
+              }
+            ],
+            "hotspots": [
+              {
+                "score": 677,
+                "component": "Desktop app",
+                "name": "DemoDriver::check_layout",
+                "path": "app/src/demo_driver.cpp",
+                "line": 9305
+              },
+              {
+                "score": 606,
+                "component": "Desktop app",
+                "name": "DemoDriver::perform",
+                "path": "app/src/demo_driver.cpp",
+                "line": 6917
+              },
+              {
+                "score": 395,
+                "component": "Desktop app",
+                "name": "DemoDriver::next_action",
+                "path": "app/src/demo_driver.cpp",
+                "line": 5122
+              },
+              {
+                "score": 391,
+                "component": "Desktop app",
+                "name": "DemoDriver::DemoDriver",
+                "path": "app/src/demo_driver.cpp",
+                "line": 192
+              },
+              {
+                "score": 390,
+                "component": "Bindings",
+                "name": "NB_MODULE",
+                "path": "lib/src/bindings.cpp",
+                "line": 3274
+              },
+              {
+                "score": 296,
+                "component": "Core & headers",
+                "name": "FitSequenceRun::State::fit_group",
+                "path": "core/src/fit_sequence.cpp",
+                "line": 4392
+              }
+            ]
+          },
+          "python_static": {
+            "mi": 12.691412966687626,
+            "p90": 8,
+            "p90_cognitive": 10,
+            "p90_length": 26,
+            "p90_arguments": 4,
+            "p90_exits": 3,
+            "files": 8,
+            "functions": 306,
+            "logical": 2334,
+            "documentation_lines": 1011,
+            "components": [
+              {
+                "name": "Python package",
+                "lines": 4259,
+                "files": 7,
+                "functions": 306,
+                "over_complexity": 18,
+                "over_length": 11,
+                "p90": 8
+              },
+              {
+                "name": "Python import alias",
+                "lines": 3,
+                "files": 1,
+                "functions": 0,
+                "over_complexity": 0,
+                "over_length": 0,
+                "p90": null
+              }
+            ],
+            "hotspots": [
+              {
+                "score": 20,
+                "component": "Python package",
+                "name": "assert_patterns_agree",
+                "path": "lib/edi/verification.py",
+                "line": 959
+              },
+              {
+                "score": 19,
+                "component": "Python package",
+                "name": "_run_calc_held",
+                "path": "lib/edi/__main__.py",
+                "line": 1680
+              },
+              {
+                "score": 17,
+                "component": "Python package",
+                "name": "run_magnetic",
+                "path": "lib/edi/__main__.py",
+                "line": 1238
+              },
+              {
+                "score": 15,
+                "component": "Python package",
+                "name": "fit",
+                "path": "lib/edi/__init__.py",
+                "line": 716
+              },
+              {
+                "score": 15,
+                "component": "Python package",
+                "name": "_source_state",
+                "path": "lib/edi/__main__.py",
+                "line": 1568
+              },
+              {
+                "score": 14,
+                "component": "Python package",
+                "name": "from_dict",
+                "path": "lib/edi/__init__.py",
+                "line": 1705
+              }
+            ]
+          },
+          "python_docs": {
+            "covered": 106,
+            "total": 148
+          },
+          "generated_files": 1,
+          "docs": {
+            "covered": 1283,
+            "total": 6190
+          },
+          "checks": {},
+          "ci_url": null,
+          "coverage_settings": {
+            "coverage": {
+              "target": 80,
+              "line": 138
+            },
+            "python": {
+              "target": 80,
+              "line": 133
+            }
+          },
+          "crysta_pin": "31831bc06682a7f410a50f479d684c56df6621b9",
+          "known_failing": {
+            "edi": {
+              "count": 3008,
+              "next_expiry": "2027-01-15"
+            },
+            "crysta": {
+              "count": 117,
+              "next_expiry": "2027-01-19"
+            }
+          }
         }
       ],
       "releases": [
@@ -22248,50 +22767,88 @@
         {
           "sha": "0f1f15ddd4c6a6e5cf366f7db9252cec4b7955d3",
           "date": "2027-01-01T10:16:24.259368+00:00",
+          "crysta_pin": "31831bc06682a7f410a50f479d684c56df6621b9",
+          "measurement_run": 53121725905,
+          "known_failing": {
+            "edi": {
+              "count": 3008,
+              "next_expiry": "2027-01-15",
+              "came": 57,
+              "went": 2692
+            },
+            "crysta": {
+              "count": 117,
+              "next_expiry": "2027-01-19",
+              "came": 2,
+              "went": 480
+            }
+          },
+          "coverage": {
+            "covered": 41434,
+            "total": 103985
+          },
+          "docs": {
+            "covered": 1283,
+            "total": 6190
+          },
           "static": {
             "mi": 26.95659411336653,
+            "p90": 15,
+            "files": 463,
+            "functions": 14653
+          },
+          "python_static": {
+            "files": 8,
+            "functions": 306
+          }
+        },
+        {
+          "sha": "120e826b38191721ec03539f4e38b6e658b756d6",
+          "date": "2027-01-02T14:43:58.393807+00:00",
+          "static": {
+            "mi": 27.10912239400423,
             "p90": 15,
             "p90_cognitive": 19,
             "p90_length": 33,
             "p90_arguments": 4,
             "p90_exits": 4,
-            "files": 463,
-            "functions": 14653,
-            "logical": 174352,
-            "documentation_lines": 3447,
+            "files": 470,
+            "functions": 15033,
+            "logical": 178463,
+            "documentation_lines": 3590,
             "components": [
               {
                 "name": "Desktop app",
-                "lines": 132966,
-                "files": 242,
-                "functions": 7982,
-                "over_complexity": 1385,
-                "over_length": 378,
+                "lines": 134623,
+                "files": 246,
+                "functions": 8102,
+                "over_complexity": 1397,
+                "over_length": 380,
                 "p90": 17
               },
               {
                 "name": "Core & headers",
-                "lines": 109524,
-                "files": 208,
-                "functions": 6345,
-                "over_complexity": 951,
-                "over_length": 362,
+                "lines": 113318,
+                "files": 211,
+                "functions": 6594,
+                "over_complexity": 986,
+                "over_length": 369,
                 "p90": 14
               },
               {
                 "name": "Bindings",
-                "lines": 7630,
+                "lines": 7838,
                 "files": 4,
-                "functions": 200,
+                "functions": 210,
                 "over_complexity": 12,
                 "over_length": 6,
                 "p90": 7
               },
               {
                 "name": "Native CLI",
-                "lines": 1196,
+                "lines": 1202,
                 "files": 5,
-                "functions": 43,
+                "functions": 44,
                 "over_complexity": 13,
                 "over_length": 7,
                 "p90": 26
@@ -22308,67 +22865,67 @@
             ],
             "hotspots": [
               {
-                "score": 677,
+                "score": 622,
                 "component": "Desktop app",
                 "name": "DemoDriver::check_layout",
                 "path": "app/src/demo_driver.cpp",
-                "line": 9305
+                "line": 9303
               },
               {
-                "score": 606,
+                "score": 607,
                 "component": "Desktop app",
                 "name": "DemoDriver::perform",
                 "path": "app/src/demo_driver.cpp",
-                "line": 6917
+                "line": 6897
+              },
+              {
+                "score": 398,
+                "component": "Bindings",
+                "name": "NB_MODULE",
+                "path": "lib/src/bindings.cpp",
+                "line": 3454
               },
               {
                 "score": 395,
                 "component": "Desktop app",
                 "name": "DemoDriver::next_action",
                 "path": "app/src/demo_driver.cpp",
-                "line": 5122
+                "line": 5098
               },
               {
-                "score": 391,
+                "score": 384,
                 "component": "Desktop app",
                 "name": "DemoDriver::DemoDriver",
                 "path": "app/src/demo_driver.cpp",
                 "line": 192
               },
               {
-                "score": 390,
-                "component": "Bindings",
-                "name": "NB_MODULE",
-                "path": "lib/src/bindings.cpp",
-                "line": 3274
-              },
-              {
-                "score": 296,
+                "score": 302,
                 "component": "Core & headers",
                 "name": "FitSequenceRun::State::fit_group",
                 "path": "core/src/fit_sequence.cpp",
-                "line": 4392
+                "line": 4599
               }
             ]
           },
           "python_static": {
             "mi": 12.691412966687626,
             "p90": 8,
-            "p90_cognitive": 10,
+            "p90_cognitive": 9,
             "p90_length": 26,
             "p90_arguments": 4,
             "p90_exits": 3,
             "files": 8,
-            "functions": 306,
-            "logical": 2334,
-            "documentation_lines": 1011,
+            "functions": 310,
+            "logical": 2368,
+            "documentation_lines": 1022,
             "components": [
               {
                 "name": "Python package",
-                "lines": 4259,
+                "lines": 4297,
                 "files": 7,
-                "functions": 306,
-                "over_complexity": 18,
+                "functions": 310,
+                "over_complexity": 19,
                 "over_length": 11,
                 "p90": 8
               },
@@ -22395,14 +22952,14 @@
                 "component": "Python package",
                 "name": "_run_calc_held",
                 "path": "lib/edi/__main__.py",
-                "line": 1680
+                "line": 1711
               },
               {
                 "score": 17,
                 "component": "Python package",
                 "name": "run_magnetic",
                 "path": "lib/edi/__main__.py",
-                "line": 1238
+                "line": 1259
               },
               {
                 "score": 15,
@@ -22416,14 +22973,14 @@
                 "component": "Python package",
                 "name": "_source_state",
                 "path": "lib/edi/__main__.py",
-                "line": 1568
+                "line": 1599
               },
               {
                 "score": 14,
                 "component": "Python package",
                 "name": "from_dict",
                 "path": "lib/edi/__init__.py",
-                "line": 1705
+                "line": 1731
               }
             ]
           },
@@ -22433,8 +22990,8 @@
           },
           "generated_files": 1,
           "docs": {
-            "covered": 1283,
-            "total": 6190
+            "covered": 1355,
+            "total": 6341
           },
           "coverage_settings": {
             "coverage": {
@@ -22446,194 +23003,25 @@
               "line": 133
             }
           },
-          "crysta_pin": "31831bc06682a7f410a50f479d684c56df6621b9",
+          "crysta_pin": "51a2bad668907ce20b7b3e29c2a7cbcc1409f5ff",
           "known_failing": {
             "edi": {
-              "count": 3008,
+              "count": 17,
               "next_expiry": "2027-01-15",
-              "came": 57,
-              "went": 2692
+              "came": 4,
+              "went": 4219
             },
             "crysta": {
-              "count": 117,
+              "count": 5,
               "next_expiry": "2027-01-19",
-              "came": 2,
-              "went": 480
+              "came": 0,
+              "went": 124
             }
           },
-          "measurement_run": 53121725905,
           "checks": {
-            "Ruff": "Passed",
-            "Sanitizer tests": "Skipped"
+            "Ruff": "Passed"
           },
-          "ci_url": "https://github.com/enhantica/edi/actions/runs/53062651398",
-          "coverage_sources": {
-            "coverage": "https://github.com/enhantica/quality/actions/runs/53121725905",
-            "python": "https://github.com/enhantica/quality/actions/runs/53121725905"
-          },
-          "coverage": {
-            "covered": 41434,
-            "total": 103985,
-            "files": [
-              {
-                "name": "core/src/adapter.cpp",
-                "covered": 8345,
-                "total": 19869
-              },
-              {
-                "name": "core/src/fullprof_import.cpp",
-                "covered": 0,
-                "total": 4954
-              },
-              {
-                "name": "core/src/io.cpp",
-                "covered": 6061,
-                "total": 9574
-              },
-              {
-                "name": "core/src/fit_sequence.cpp",
-                "covered": 3991,
-                "total": 7058
-              },
-              {
-                "name": "core/src/fullprof_export.cpp",
-                "covered": 0,
-                "total": 1971
-              },
-              {
-                "name": "core/include/edi/edit.hpp",
-                "covered": 1522,
-                "total": 3426
-              },
-              {
-                "name": "core/src/gpx_project.cpp",
-                "covered": 0,
-                "total": 1768
-              },
-              {
-                "name": "core/src/instrument_file.cpp",
-                "covered": 6,
-                "total": 1767
-              },
-              {
-                "name": "core/src/gsas_project.cpp",
-                "covered": 0,
-                "total": 1651
-              },
-              {
-                "name": "core/src/gsas_export.cpp",
-                "covered": 0,
-                "total": 1606
-              },
-              {
-                "name": "core/src/history.cpp",
-                "covered": 367,
-                "total": 1803
-              },
-              {
-                "name": "core/src/fit_job.cpp",
-                "covered": 873,
-                "total": 2068
-              },
-              {
-                "name": "core/src/maud_instrument.cpp",
-                "covered": 0,
-                "total": 1125
-              },
-              {
-                "name": "core/src/fullprof_irf.cpp",
-                "covered": 0,
-                "total": 992
-              },
-              {
-                "name": "core/src/gsas_exp_project.cpp",
-                "covered": 0,
-                "total": 865
-              },
-              {
-                "name": "core/src/report_model.cpp",
-                "covered": 901,
-                "total": 1766
-              },
-              {
-                "name": "core/src/project_archive.cpp",
-                "covered": 240,
-                "total": 1059
-              },
-              {
-                "name": "core/src/linked_data.cpp",
-                "covered": 251,
-                "total": 1050
-              },
-              {
-                "name": "core/src/jana_project.cpp",
-                "covered": 0,
-                "total": 753
-              },
-              {
-                "name": "core/src/gsas_instrument.cpp",
-                "covered": 0,
-                "total": 750
-              },
-              {
-                "name": "core/src/maud_project.cpp",
-                "covered": 0,
-                "total": 738
-              },
-              {
-                "name": "core/src/topas_project.cpp",
-                "covered": 0,
-                "total": 700
-              },
-              {
-                "name": "core/src/research.cpp",
-                "covered": 113,
-                "total": 791
-              },
-              {
-                "name": "core/src/jana_export.cpp",
-                "covered": 0,
-                "total": 646
-              },
-              {
-                "name": "core/src/maud_export.cpp",
-                "covered": 0,
-                "total": 608
-              },
-              {
-                "name": "core/src/sharing.cpp",
-                "covered": 935,
-                "total": 1521
-              },
-              {
-                "name": "core/src/online_link.cpp",
-                "covered": 497,
-                "total": 1074
-              },
-              {
-                "name": "core/src/program_export.cpp",
-                "covered": 50,
-                "total": 627
-              },
-              {
-                "name": "core/src/cryspy_project.cpp",
-                "covered": 0,
-                "total": 569
-              },
-              {
-                "name": "core/src/scan_views.cpp",
-                "covered": 19,
-                "total": 583
-              }
-            ],
-            "target": 80
-          },
-          "python": {
-            "covered": 1573,
-            "total": 2569,
-            "target": 80
-          },
-          "coverage_url": "https://github.com/enhantica/quality/actions/runs/53121725905"
+          "ci_url": "https://github.com/enhantica/edi/actions/runs/53170349819"
         }
       ]
     }
