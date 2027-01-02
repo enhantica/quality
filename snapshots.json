@@ -5911,7 +5911,7 @@
         },
         {
           "sha": "31831bc06682a7f410a50f479d684c56df6621b9",
-          "date": "2027-01-02T16:41:32.145967+00:00",
+          "date": "2027-01-02T17:31:30.164223+00:00",
           "static": {
             "mi": 27.72010429375262,
             "p90": 11,
@@ -6273,7 +6273,7 @@
         },
         {
           "sha": "51a2bad668907ce20b7b3e29c2a7cbcc1409f5ff",
-          "date": "2027-01-02T14:43:58.393807+00:00",
+          "date": "2027-01-02T17:31:46.649847+00:00",
           "static": {
             "mi": 27.86024150613734,
             "p90": 11,
@@ -16830,7 +16830,7 @@
         },
         {
           "sha": "665467f0d61979f19f0c3aa28c3df231561687f2",
-          "date": "2027-01-02T16:41:32.145967+00:00",
+          "date": "2027-01-02T17:31:30.164223+00:00",
           "static": {
             "mi": 26.95659411336653,
             "p90": 15,
@@ -23055,7 +23055,7 @@
         },
         {
           "sha": "120e826b38191721ec03539f4e38b6e658b756d6",
-          "date": "2027-01-02T14:43:58.393807+00:00",
+          "date": "2027-01-02T17:31:46.649847+00:00",
           "static": {
             "mi": 27.10912239400423,
             "p90": 15,
@@ -23260,7 +23260,7 @@
               "count": 17,
               "next_expiry": "2027-01-15",
               "came": 4,
-              "went": 4219
+              "went": 4217
             },
             "crysta": {
               "count": 5,
@@ -23272,7 +23272,177 @@
           "checks": {
             "Ruff": "Passed"
           },
-          "ci_url": "https://github.com/enhantica/edi/actions/runs/53170349819"
+          "ci_url": "https://github.com/enhantica/edi/actions/runs/53170349819",
+          "measurement_run": 53328087389,
+          "coverage_sources": {
+            "coverage": "https://github.com/enhantica/quality/actions/runs/53328087389",
+            "python": "https://github.com/enhantica/quality/actions/runs/53328087389"
+          },
+          "coverage": {
+            "covered": 45941,
+            "total": 107708,
+            "files": [
+              {
+                "name": "core/src/adapter.cpp",
+                "covered": 9727,
+                "total": 20823
+              },
+              {
+                "name": "core/src/fullprof_import.cpp",
+                "covered": 0,
+                "total": 5058
+              },
+              {
+                "name": "core/src/io.cpp",
+                "covered": 6378,
+                "total": 9997
+              },
+              {
+                "name": "core/src/fit_sequence.cpp",
+                "covered": 5307,
+                "total": 7578
+              },
+              {
+                "name": "core/src/fullprof_export.cpp",
+                "covered": 0,
+                "total": 1990
+              },
+              {
+                "name": "core/include/edi/edit.hpp",
+                "covered": 1679,
+                "total": 3534
+              },
+              {
+                "name": "core/src/gpx_project.cpp",
+                "covered": 0,
+                "total": 1768
+              },
+              {
+                "name": "core/src/instrument_file.cpp",
+                "covered": 9,
+                "total": 1774
+              },
+              {
+                "name": "core/src/gsas_project.cpp",
+                "covered": 0,
+                "total": 1656
+              },
+              {
+                "name": "core/src/gsas_export.cpp",
+                "covered": 0,
+                "total": 1606
+              },
+              {
+                "name": "core/src/history.cpp",
+                "covered": 369,
+                "total": 1813
+              },
+              {
+                "name": "core/src/fit_job.cpp",
+                "covered": 885,
+                "total": 2097
+              },
+              {
+                "name": "core/src/project_archive.cpp",
+                "covered": 278,
+                "total": 1418
+              },
+              {
+                "name": "core/src/maud_instrument.cpp",
+                "covered": 0,
+                "total": 1127
+              },
+              {
+                "name": "core/src/fullprof_irf.cpp",
+                "covered": 0,
+                "total": 996
+              },
+              {
+                "name": "core/src/gsas_exp_project.cpp",
+                "covered": 0,
+                "total": 865
+              },
+              {
+                "name": "core/src/linked_data.cpp",
+                "covered": 251,
+                "total": 1050
+              },
+              {
+                "name": "core/src/gsas_instrument.cpp",
+                "covered": 0,
+                "total": 757
+              },
+              {
+                "name": "core/src/jana_project.cpp",
+                "covered": 0,
+                "total": 754
+              },
+              {
+                "name": "core/src/maud_project.cpp",
+                "covered": 0,
+                "total": 741
+              },
+              {
+                "name": "core/src/topas_project.cpp",
+                "covered": 0,
+                "total": 702
+              },
+              {
+                "name": "core/src/research.cpp",
+                "covered": 113,
+                "total": 791
+              },
+              {
+                "name": "core/src/report_model.cpp",
+                "covered": 1237,
+                "total": 1890
+              },
+              {
+                "name": "core/src/jana_export.cpp",
+                "covered": 0,
+                "total": 646
+              },
+              {
+                "name": "core/src/maud_export.cpp",
+                "covered": 0,
+                "total": 608
+              },
+              {
+                "name": "core/src/online_link.cpp",
+                "covered": 507,
+                "total": 1089
+              },
+              {
+                "name": "core/src/program_export.cpp",
+                "covered": 50,
+                "total": 627
+              },
+              {
+                "name": "core/src/sharing.cpp",
+                "covered": 1144,
+                "total": 1721
+              },
+              {
+                "name": "core/src/cryspy_project.cpp",
+                "covered": 0,
+                "total": 572
+              },
+              {
+                "name": "core/src/scan_views.cpp",
+                "covered": 19,
+                "total": 583
+              }
+            ],
+            "failed_tests": 1,
+            "target": 80
+          },
+          "python": {
+            "covered": 1584,
+            "total": 2604,
+            "failed_tests": 1,
+            "target": 80
+          },
+          "coverage_url": "https://github.com/enhantica/quality/actions/runs/53328087389"
         }
       ]
     }
